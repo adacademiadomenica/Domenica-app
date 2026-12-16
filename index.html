@@ -279,7 +279,7 @@ th+th,td+td{padding-left:10px}
       </div>
       <div class="card">
         <div class="entre"><h3>Somatotipo</h3><span class="peq">Heath-Carter</span></div>
-        <div class="linha" style="justify-content:space-around;text-align:center" id="al-soma"></div>
+        <div class="linha" style="gap:6px;align-items:stretch" id="al-soma"></div>
         <span style="font-weight:600;text-align:center" id="al-soma-c"></span>
         <div id="al-carta"></div>
       </div>
@@ -406,9 +406,20 @@ th+th,td+td{padding-left:10px}
     <div class="entre"><div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Gestão</span><h1>Equipe</h1></div><button class="link" onclick="sair()">Sair</button></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" id="g-num"></div>
     <div class="card" id="g-aniv"></div>
+    <button class="btn" onclick="abrirNovoProf()">+ Cadastrar profissional</button>
     <div class="chips" id="g-filtro"></div>
     <div id="g-lista" style="display:flex;flex-direction:column;gap:8px"></div>
     <span class="peq" style="line-height:1.4">Validade do certificado de SBV considerada: 2 anos a partir da conclusão. A gestão pode mudar esse prazo.</span>
+  </div>
+</section>
+
+<!-- GESTOR: CADASTRAR PROFESSOR -->
+<section class="tela" id="novoprof">
+  <div class="conteudo">
+    <button class="link" onclick="ir('gestor')">← Equipe</button>
+    <h1>Cadastrar profissional</h1>
+    <span class="sub">A pessoa recebe um convite por e-mail para criar a senha e já entra liberada, com o acesso da função escolhida.</span>
+    <form id="np-form" style="display:flex;flex-direction:column;gap:12px"></form>
   </div>
 </section>
 
@@ -433,7 +444,7 @@ th+th,td+td{padding-left:10px}
     <div class="linha"><span class="avatar" id="f-ini" style="width:52px;height:52px;border-radius:26px"></span><div><h1 id="f-nome"></h1><span class="peq" id="f-cargo"></span></div></div>
     <div id="f-pend"></div>
     <div class="card"><h3>Dados pessoais</h3><div class="dados" id="f-dados"></div></div>
-    <div class="card"><div class="entre"><h3>CREF</h3><span class="st aviso" id="f-cref-st">Conferir</span></div><div class="dados" id="f-cref"></div>
+    <div class="card" id="f-cons-card"><div class="entre"><h3 id="f-cons-t">CREF</h3><span class="st aviso" id="f-cref-st">Conferir</span></div><div class="dados" id="f-cref"></div>
       <a href="https://www.cref1.org.br" target="_blank" rel="noopener" class="link">Consultar no site do CREF1 →</a>
       <button class="btn-linha" id="f-cref-ok">Marcar CREF como conferido</button></div>
     <div class="card"><div class="entre"><h3>Suporte Básico de Vida</h3><span id="f-sbv-st"></span></div><div class="dados" id="f-sbv"></div>
@@ -596,13 +607,13 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on
 function ir(id){
   if(id==='sair') return sair();
   document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('ativa', s.id===id));
-  $('.app').classList.toggle('largo', ['ficha','gestor','func','fin'].includes(id));
+  $('.app').classList.toggle('largo', ['ficha','gestor','func','fin','novoprof'].includes(id));
   const aluno=['inicio','aulas','treino','avaliacao','alx'].includes(id) && estado.perfil==='aluno';
   $('.app').classList.toggle('com-rail', aluno); $('#rail-aluno').hidden=!aluno; if(aluno){ $('.app').classList.add('largo'); desenhaRailAluno(); }
   if(id==='aulas') desenhaAulas();
   if(id==='inicio') renderHome();
   const prof=['ficha','aulas','perfil'].includes(id) && estado.perfil==='prof';
-  const gest=['gestor','func','aulas','fin'].includes(id) && estado.perfil==='gestor';
+  const gest=['gestor','func','aulas','fin','novoprof'].includes(id) && estado.perfil==='gestor';
   $('#nav-aluno').hidden=true; $('#nav-prof').hidden=!prof; $('#nav-gestor').hidden=!gest;
   desenhaExtras();
   if(id==='gestor') desenhaGestor();
@@ -994,9 +1005,9 @@ $('#aba-a').onsubmit=(e)=>{
 
 // ===== Avaliações, anamnese, sessões, fotos, agenda (exemplos) =====
 const AV = {
-  AE: [ { data:'2026-08-04', peso:67.4, alt:165, gord:30.4, cint:81, quad:103, pas:128, pad:84, fc:80 },
-        { data:'2026-10-03', peso:66.0, alt:165, gord:28.6, cint:78, quad:101, pas:124, pad:80, fc:76 },
-        { data:'2026-12-02', peso:64.2, alt:165, gord:26.5, cint:75, quad:99, pas:118, pad:76, fc:72 } ],
+  AE: [ { data:'2026-08-04', peso:67.4, alt:165, gord:30.4, cint:81, quad:103, pas:128, pad:84, fc:80, so:[5.6,3.7,1.3], per:{ 'Braço direito':27.5, 'Cintura':81, 'Quadril':103, 'Coxa direita':59, 'Panturrilha':36.5 } },
+        { data:'2026-10-03', peso:66.0, alt:165, gord:28.6, cint:78, quad:101, pas:124, pad:80, fc:76, so:[5.2,3.9,1.4], per:{ 'Braço direito':28, 'Cintura':78, 'Quadril':101, 'Coxa direita':58, 'Panturrilha':36.5 } },
+        { data:'2026-12-02', peso:64.2, alt:165, gord:26.5, cint:75, quad:99, pas:118, pad:76, fc:72, so:[4.9,4.0,1.6], per:{ 'Braço direito':28.5, 'Cintura':75, 'Quadril':99, 'Coxa direita':57, 'Panturrilha':36 } } ],
   JP: [ { data:'2026-06-16', peso:82.3, alt:176, gord:21.0, cint:90, quad:99, pas:138, pad:88, fc:74 },
         { data:'2026-10-14', peso:80.1, alt:176, gord:19.2, cint:88, quad:98, pas:132, pad:86, fc:70 } ]
 };
@@ -1093,12 +1104,37 @@ function grafico(pts, unid){
     ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="#DC2328" stroke="#fff" stroke-width="1.5"/><text x="${X(i)}" y="${Y(p.v)-10}" fill="#F2F4F5" font-size="11" text-anchor="middle" font-weight="600">${fmt(p.v)}</text><text x="${X(i)}" y="${H-4}" fill="#A3ABB3" font-size="10" text-anchor="middle">${dt(p.d).slice(0,5)}</text>`).join('')}
   </svg><span style="font-weight:600">${delta<0?'↓':delta>0?'↑':'='} ${fmt(Math.abs(delta))} ${unid} desde ${dt(pts[0].d)}</span>`;
 }
+// Evolução no formato do app da Thaynara: barras de continuidade e volume, linhas de massa, %G e carga, tabela e variação
+const fdm=(iso)=>iso.slice(8,10)+'/'+iso.slice(5,7);
+function barras(t,lb,vs,ref,un){ const W=320,Hh=120,mx=Math.max(...vs,ref||0,1)*1.2,bw=W/vs.length,ry=Hh-(ref||0)/mx*Hh;
+  return `<div class="card"><h3>${t}</h3><svg viewBox="0 0 ${W} ${Hh+24}" width="100%" role="img" aria-label="${t}"><line x1="0" y1="${Hh}" x2="${W}" y2="${Hh}" stroke="#2E353D"/>${ref?`<line x1="0" x2="${W}" y1="${ry}" y2="${ry}" stroke="#A3ABB3" stroke-dasharray="4 3"/>`:''}${vs.map((v,i)=>{ const h=v/mx*Hh, x=i*bw+bw*.2, ok=!ref||v>=ref; return `<rect x="${x}" y="${Hh-h}" width="${bw*.6}" height="${h}" rx="3" fill="${ok?'#DC2328':'#7A2A2D'}"/><text x="${x+bw*.3}" y="${Hh-h-4}" text-anchor="middle" fill="#F2F4F5" font-size="11" font-weight="600">${v||''}</text><text x="${x+bw*.3}" y="${Hh+15}" text-anchor="middle" fill="#A3ABB3" font-size="10">${lb[i]}</text>`; }).join('')}</svg>${un?`<span class="peq">${un}</span>`:''}</div>`; }
+function linha(t,lb,vs,dec=1,un=''){ if(vs.length<2) return `<div class="card"><h3>${t}</h3><span class="peq">É preciso ter pelo menos dois registros.</span></div>`;
+  const W=320,Hh=110,p=26,mn=Math.min(...vs),mx=Math.max(...vs),r=(mx-mn)||1,X=(i)=>p+i*(W-2*p)/(vs.length-1),Y=(v)=>16+(1-(v-mn)/r)*(Hh-32), dl=vs[vs.length-1]-vs[0];
+  return `<div class="card"><div class="entre"><h3>${t}</h3><b class="${dl<0?'ok-txt':dl>0?'aviso-txt':''}" style="font-size:14px">${dl>0?'+':''}${fmt(dl,dec)}${un}</b></div><svg viewBox="0 0 ${W} ${Hh+20}" width="100%" role="img" aria-label="${t}: de ${fmt(vs[0],dec)} para ${fmt(vs[vs.length-1],dec)}"><polyline fill="none" stroke="#FF5A4F" stroke-width="2.5" points="${vs.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>${vs.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#DC2328" stroke="#fff" stroke-width="1.5"/><text x="${X(i)}" y="${Y(v)-9}" text-anchor="middle" fill="#F2F4F5" font-size="11" font-weight="600">${fmt(v,dec)}</text><text x="${X(i)}" y="${Hh+15}" text-anchor="middle" fill="#A3ABB3" font-size="10">${lb[i]}</text>`).join('')}</svg></div>`; }
+const CARGA_EX = { AE: { 'Agachamento livre':[['2026-10-06',20],['2026-10-27',22],['2026-11-17',25],['2026-12-08',28],['2026-12-15',30]], 'Leg press 45°':[['2026-10-06',90],['2026-10-27',100],['2026-11-17',110],['2026-12-15',120]], 'Supino reto':[['2026-10-08',14],['2026-11-05',16],['2026-12-03',18],['2026-12-15',20]] } };
+const FREQ_EX = { AE:[3,4,2,4,3,4,4,2] }, VOL_EX = { AE:[8200,9100,5400,9800,8600,10200,10900,5600] };
+estado.exEvol=null;
 function renderEvol(el, ini){
-  const k = el.dataset.m || 'peso', L=AV[ini]||[];
-  el.innerHTML = `<div class="chips">${METRICAS.map(([m,t])=>`<button class="${m===k?'on':''}" data-m="${m}">${t}</button>`).join('')}</div>
-    <div class="card">${grafico(L.map(a=>({d:a.data,v:a[k]})), METRICAS.find(m=>m[0]===k)[2])}</div>
-    <div class="card"><h3>Histórico</h3><table><thead><tr><th>Data</th><th>Peso</th><th>%G</th><th>Cint.</th><th>PA</th></tr></thead><tbody>${L.slice().reverse().map(a=>`<tr><td>${dt(a.data)}</td><td>${fmt(a.peso)}</td><td>${a.gord!=null?fmt(a.gord):'—'}</td><td>${a.cint}</td><td>${a.pas}/${a.pad}</td></tr>`).join('') || '<tr><td colspan="5">Sem avaliações ainda.</td></tr>'}</tbody></table></div>`;
-  el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{ el.dataset.m=b.dataset.m; renderEvol(el, ini); });
+  const H=AV[ini]||[], meta=4, sem=[...Array(8)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-d.getDay()-49+7*i); return d.toISOString().slice(0,10); });
+  let o = barras(`Continuidade: treinos por semana (linha = meta ${meta})`, sem.map(fdm), FREQ_EX[ini]||sem.map(()=>0), meta, 'Barras mais escuras: semanas abaixo da meta.')
+        + barras('Volume semanal (kg)', sem.map(fdm), VOL_EX[ini]||sem.map(()=>0), 0, 'Volume = carga × séries × repetições somados na semana.');
+  if(H.length){ o += linha('Massa corporal (kg)', H.map(x=>fdm(x.data)), H.map(x=>x.peso), 1, ' kg');
+    const g=H.filter(x=>x.gord!=null); if(g.length) o += linha('% de gordura', g.map(x=>fdm(x.data)), g.map(x=>x.gord), 1, ' p.p.'); }
+  const C=CARGA_EX[ini]||{}, exs=Object.keys(C);
+  if(exs.length){ if(!exs.includes(estado.exEvol)) estado.exEvol=exs[0]; const rw=C[estado.exEvol];
+    o += `<div class="card" style="padding:14px"><label class="campo">Evolução de carga<select id="xe">${exs.map(x=>`<option ${x===estado.exEvol?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>` + linha('Carga máxima (kg) · '+estado.exEvol, rw.map(x=>fdm(x[0])), rw.map(x=>x[1]), 0, ' kg'); }
+  if(!H.length){ el.innerHTML = o + '<div class="card"><span class="peq">Ainda não há avaliações. Elas aparecem aqui depois da primeira avaliação física.</span></div>'; }
+  else {
+    const i=H[0], u=H[H.length-1], d=(a,b,un='')=>a==null||b==null?'—':(b-a>0?'+':'')+fmt(b-a)+un, imc=(x)=>x.peso/(x.alt/100)**2;
+    o += `<div class="card"><h3>Avaliações</h3><div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Massa</th><th>%G</th><th>IMC</th><th>Endo-Meso-Ecto</th></tr></thead><tbody>${H.map((x,k)=>`<tr><td>${dt(x.data)}${k===0?' <span class="peq">(inicial)</span>':k===H.length-1?' <span class="peq">(atual)</span>':''}</td><td>${fmt(x.peso)} kg</td><td>${x.gord!=null?fmt(x.gord)+'%':'—'}</td><td>${fmt(imc(x))}</td><td>${x.so?x.so.map(v=>fmt(v)).join('-'):'—'}</td></tr>`).join('')}</tbody></table></div></div>`;
+    if(u.so){ const t={endo:u.so[0],meso:u.so[1],ecto:u.so[2]}; o += `<div class="card"><h3>Somatotipo — avaliação atual</h3><div class="linha" style="align-items:stretch;gap:6px">${somaHTML(t)}</div><span style="font-weight:600;text-align:center">${somaNome(t)}</span>${somatocarta(t)}</div>`; }
+    if(H.length>1){
+      o += `<div class="card"><h3>Variação (inicial → atual)</h3><div class="dados"><span>Massa corporal</span><b>${d(i.peso,u.peso,' kg')}</b><span>% de gordura</span><b>${d(i.gord,u.gord,' p.p.')}</b><span>IMC</span><b>${d(imc(i),imc(u))}</b><span>Endo / Meso / Ecto</span><b>${i.so&&u.so?u.so.map((v,k)=>d(i.so[k],v)).join(' / '):'—'}</b></div></div>`;
+      if(i.per&&u.per) o += `<div class="card"><h3>Perímetros (cm)</h3><table><thead><tr><th>Local</th><th>Inicial</th><th>Atual</th><th>Diferença</th></tr></thead><tbody>${Object.keys(u.per).map(k=>`<tr><td>${k}</td><td>${i.per[k]!=null?fmt(i.per[k]):'—'}</td><td>${u.per[k]!=null?fmt(u.per[k]):'—'}</td><td><b>${d(i.per[k],u.per[k],' cm')}</b></td></tr>`).join('')}</tbody></table></div>`;
+    }
+    el.innerHTML = o;
+  }
+  const xe=el.querySelector('#xe'); if(xe) xe.onchange=()=>{ estado.exEvol=xe.value; renderEvol(el,ini); };
 }
 
 // ----- Fotos -----
@@ -1192,7 +1228,7 @@ function desenhaExtras(){
   const cam=ALUNOS.find(a=>a.ini==='AE');
 
   $('#prof-aniv').innerHTML = anivHTML(ALUNOS,'Aniversariantes','aluno');
-  $('#g-aniv').innerHTML = anivHTML(FUNC,'Aniversários da equipe','professor');
+  $('#g-aniv').innerHTML = anivHTML(FUNC,'Aniversários da equipe','profissional');
 }
 
 
@@ -1357,10 +1393,54 @@ function renderPagamento(el, ini){
 }
 
 
+
+// ===== Gestor: cadastrar professor =====
+const FUNCOES={ 'Professor de musculação':'CREF', 'Professor de aulas coletivas':'CREF', 'Musculação e coletivas':'CREF', 'Coordenador técnico':'CREF', 'Estagiário de Ed. Física':'CREF', 'Nutricionista':'CRN', 'Fisioterapeuta':'CREFITO', 'Recepção':'', 'Gestão / administrativo':'', 'Limpeza e manutenção':'', 'Outra função':'' };
+const NP_SEC=[
+  ['Função',[['cargo','Função na academia','sel',Object.keys(FUNCOES)]]],
+  ['Dados pessoais',[['nome','Nome completo','text',1],['cpf','CPF','text'],['nasc','Data de nascimento','date'],['sexo','Sexo','sel',['','Feminino','Masculino','Prefiro não informar']],['rg','RG','text']]],
+  ['Contato',[['email','E-mail (para o convite)','email',1],['tel','WhatsApp','tel'],['eNome','Contato de emergência (nome)','text'],['eTel','Telefone de emergência','tel']]],
+  ['Endereço',[['cep','CEP','text'],['num','Número','text'],['rua','Rua / Avenida','text',1],['bairro','Bairro','text'],['cidade','Cidade','text'],['uf','UF','sel',['RJ','SP','MG','ES','BA','PR','SC','RS','GO','DF','PE','CE','outro']]]],
+  ['Registro profissional',[['cref','Nº do registro','text'],['regiao','Região','sel',['1ª Região · RJ/ES','Outra região']],['formacao','Formação','text']]],
+  ['Suporte Básico de Vida (SBV)',[['sbvArq','Certificado (foto ou PDF)','file',1],['sbv','Data de conclusão do curso','date']]]
+];
+function abrirNovoProf(){
+  const campo=([k,t,ty,x])=> ty==='sel' ? `<label class="campo">${t}<select data-k="${k}">${x.map(o=>`<option value="${o}">${o||'Selecione'}</option>`).join('')}</select></label>`
+    : `<label class="campo" ${x===1?'style="grid-column:1/-1"':''}>${t}<input type="${ty}" data-k="${k}" ${ty==='file'?'accept="image/*,application/pdf"':''} ${k==='cpf'||k==='cep'?'inputmode="numeric"':''}></label>`;
+  $('#np-form').innerHTML = NP_SEC.map(([t,cs])=>`<div class="card" data-sec="${t}"><div class="secao" style="margin:0">${t}</div><div class="grade2" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${cs.map(campo).join('')}</div></div>`).join('')
+    + `<label class="linha" style="font-size:14px;line-height:1.4;align-items:flex-start"><input type="checkbox" id="np-crefok" style="width:22px;min-height:22px;margin-top:2px"> Já conferi o CREF no site do CREF1 e está ativo.</label>
+       <button class="btn" type="submit">Cadastrar e enviar convite</button>`;
+  const cargo=$('#np-form [data-k=cargo]');
+  const ajusta=()=>{ const c=FUNCOES[cargo.value], sec=$('#np-form [data-sec="Registro profissional"]');
+    sec.hidden=!c; sec.querySelector('.secao').textContent='Registro profissional · '+c; sec.querySelector('[data-k=cref]').closest('label').firstChild.textContent='Nº do '+c;
+    $('#np-crefok').closest('label').hidden=!c; $('#np-crefok').closest('label').lastChild.textContent=' Já conferi o '+c+' no site do conselho e está ativo.';
+    $('#np-form [data-sec="Suporte Básico de Vida (SBV)"] .secao').textContent = c==='CREF' ? 'Suporte Básico de Vida (SBV) · obrigatório para professores' : 'Suporte Básico de Vida (SBV) · opcional'; };
+  cargo.onchange=ajusta; ajusta();
+  const cep=$('#np-form [data-k=cep]');
+  cep.oninput=async()=>{ const n=cep.value.replace(/\D/g,''); if(n.length!==8) return; cep.value=n.slice(0,5)+'-'+n.slice(5);
+    try{ const j=await (await fetch('https://viacep.com.br/ws/'+n+'/json/')).json(); if(j.erro) return toast('CEP não encontrado.');
+      const put=(k,v)=>{ const i=$(`#np-form [data-k=${k}]`); if(i&&v) i.value=v; }; put('rua',j.logradouro); put('bairro',j.bairro); put('cidade',j.localidade); put('uf',j.uf); toast('Endereço preenchido pelo CEP.');
+    }catch(e){ toast('Sem internet para buscar o CEP. Preencha à mão.'); } };
+  ir('novoprof');
+}
+$('#np-form').onsubmit=(e)=>{
+  e.preventDefault();
+  const v={}; $('#np-form').querySelectorAll('[data-k]').forEach(i=>v[i.dataset.k]= i.type==='file' ? i.files[0] : i.value.trim());
+  const cons=FUNCOES[v.cargo];
+  const falta=[['nome','nome'],['email','e-mail'],['tel','WhatsApp']].concat(cons?[['cref','nº do '+cons]]:[]).filter(([k])=>!v[k]).map(x=>x[1]);
+  if(falta.length) return toast('Preencha: '+falta.join(', ')+'.');
+  const ini=v.nome.split(/\s+/).map(p=>p[0]).join('').slice(0,2).toUpperCase();
+  const end=[v.rua&&(v.rua+(v.num?', '+v.num:'')), v.bairro, v.cidade&&(v.cidade+(v.uf?'/'+v.uf:''))].filter(Boolean).join(' · ') || '—';
+  FUNC.unshift({ ini, nome:v.nome, cargo:v.cargo, cpf:v.cpf||'—', nasc:v.nasc, tel:v.tel, email:v.email, end, emerg:[v.eNome,v.eTel].filter(Boolean).join(' · ')||'—',
+    conselho:cons, cref: cons ? v.cref+(v.regiao.startsWith('1ª')?'/RJ':'') : '—', formacao:v.formacao||'—', crefOk: cons ? $('#np-crefok').checked : true, sbv:v.sbv||'',
+    arquivo: v.sbvArq ? { url:URL.createObjectURL(v.sbvArq), tipo:v.sbvArq.type, nome:v.sbvArq.name } : null, status:'ativo' });
+  toast(v.nome+' cadastrado(a) como '+v.cargo.toLowerCase()+'. Convite enviado para '+v.email+'.'); ir('gestor');
+};
+
 // ===== Gestor =====
 const dt = (iso) => iso ? iso.split('-').reverse().join('/') : '—';
 function sbvStatus(f){
-  if(!f.sbv) return { cls:'ruim', txt:'Sem certificado', val:'—' };
+  if(!f.sbv) return (f.conselho!==undefined && f.conselho!=='CREF') ? { cls:'ok', txt:'SBV não obrigatório', val:'—' } : { cls:'ruim', txt:'Sem certificado', val:'—' };
   const v=new Date(f.sbv+'T12:00:00'); v.setFullYear(v.getFullYear()+SBV_ANOS);
   const dias=Math.round((v-new Date())/864e5), val=v.toLocaleDateString('pt-BR');
   if(dias<0) return { cls:'ruim', txt:'SBV vencido', val, dias };
@@ -1371,14 +1451,14 @@ function desenhaGestor(){
   const pend=FUNC.filter(f=>f.status==='pendente').length, ativos=FUNC.filter(f=>f.status==='ativo').length;
   const alerta=FUNC.filter(f=>f.status!=='bloqueado' && sbvStatus(f).cls!=='ok').length;
   const nDeb=FIN.filter(f=>finStatus(f).k==='debito').length;
-  $('#g-num').innerHTML = `<button class="met" onclick="estado.filtroFin='debito'; ir('fin')" style="grid-column:1/-1;border:1.5px solid #FF5A4F;color:#F2F4F5;text-align:left;flex-direction:row;justify-content:space-between;align-items:center"><span><b style="color:#FF5A4F">${nDeb}</b> <span class="peq">aluno(s) em débito</span></span><span class="link" style="min-height:0">Ver financeiro →</span></button><div class="met"><b>${ativos}</b><span class="peq">professores ativos</span></div><div class="met"><b style="color:#FFB547">${pend}</b><span class="peq">aguardando aprovação</span></div><div class="met"><b style="color:#FF5A4F">${alerta}</b><span class="peq">SBV vencido ou a vencer</span></div>`;
+  $('#g-num').innerHTML = `<button class="met" onclick="estado.filtroFin='debito'; ir('fin')" style="grid-column:1/-1;border:1.5px solid #FF5A4F;color:#F2F4F5;text-align:left;flex-direction:row;justify-content:space-between;align-items:center"><span><b style="color:#FF5A4F">${nDeb}</b> <span class="peq">aluno(s) em débito</span></span><span class="link" style="min-height:0">Ver financeiro →</span></button><div class="met"><b>${ativos}</b><span class="peq">profissionais ativos</span></div><div class="met"><b style="color:#FFB547">${pend}</b><span class="peq">aguardando aprovação</span></div><div class="met"><b style="color:#FF5A4F">${alerta}</b><span class="peq">SBV vencido ou a vencer</span></div>`;
   const F=[['todos','Todos'],['pendente','Pendentes'],['sbv','SBV com alerta'],['bloqueado','Bloqueados']];
   $('#g-filtro').innerHTML = F.map(([k,t])=>`<button class="${estado.filtroG===k?'on':''}" data-f="${k}">${t}</button>`).join('');
   $('#g-filtro').querySelectorAll('button').forEach(b=>b.onclick=()=>{ estado.filtroG=b.dataset.f; desenhaGestor(); });
   const L=FUNC.filter(f=> estado.filtroG==='todos' || (estado.filtroG==='sbv' ? sbvStatus(f).cls!=='ok' : f.status===estado.filtroG));
   $('#g-lista').innerHTML = L.map(f=>{ const s=sbvStatus(f);
     const tag = f.status==='pendente' ? '<span class="st aviso">Aprovar</span>' : f.status==='bloqueado' ? '<span class="st ruim">Bloqueado</span>' : `<span class="st ${s.cls}">${s.cls==='ok'?'Em dia':s.cls==='aviso'?'SBV a vencer':'SBV vencido'}</span>`;
-    return `<button class="aluno" data-i="${FUNC.indexOf(f)}"><span class="avatar">${esc(f.ini)}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(f.nome)}</span><span class="peq">CREF ${esc(f.cref)} · ${s.txt}</span></span>${tag}</button>`; }).join('') || '<span class="peq">Ninguém neste filtro.</span>';
+    return `<button class="aluno" data-i="${FUNC.indexOf(f)}"><span class="avatar">${esc(f.ini)}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(f.nome)}</span><span class="peq">${esc(f.cargo)}${f.conselho!==''?' · '+(f.conselho||'CREF')+' '+esc(f.cref):''} · ${s.txt}</span></span>${tag}</button>`; }).join('') || '<span class="peq">Ninguém neste filtro.</span>';
   $('#g-lista').querySelectorAll('.aluno').forEach(b=>b.onclick=()=>abrirFunc(+b.dataset.i));
 }
 let funcAtual=null;
@@ -1389,15 +1469,16 @@ function abrirFunc(i){
   $('#f-dados').innerHTML = [['CPF',f.cpf],['Nascimento',dt(f.nasc)],['WhatsApp',f.tel],['E-mail',f.email],['Endereço',f.end],['Emergência',f.emerg]].map(([a,b])=>`<span>${a}</span><span>${esc(b)}</span>`).join('');
   $('#f-cref').innerHTML = `<span>Número</span><span>${esc(f.cref)}</span><span>Formação</span><span>${esc(f.formacao)}</span>`;
   $('#f-cref-st').className='st '+(f.crefOk?'ok':'aviso'); $('#f-cref-st').textContent=f.crefOk?'Conferido':'Conferir';
+  const cons=f.conselho===undefined?'CREF':f.conselho; $('#f-cons-card').hidden=!cons; $('#f-cons-t').textContent=cons||'Registro'; $('#f-cons-card a').hidden=cons!=='CREF'; $('#f-cref-ok').textContent='Marcar '+cons+' como conferido';
   $('#f-cref-ok').hidden=f.crefOk; $('#f-cref-ok').onclick=()=>{ f.crefOk=true; toast('CREF marcado como conferido.'); abrirFunc(i); };
   $('#f-sbv-st').innerHTML=`<span class="st ${s.cls}">${s.txt}</span>`;
   $('#f-sbv').innerHTML = `<span>Conclusão</span><span>${dt(f.sbv)}</span><span>Válido até</span><span class="${s.cls}-txt" style="font-weight:600">${s.val}</span><span>Arquivo</span><span>${f.arquivo?esc(f.arquivo.nome):'certificado-sbv.pdf (exemplo)'}</span>`;
   const A = (f.status==='pendente' ? [['btn','Aprovar e liberar acesso','aprovar'],['btn-linha','Recusar cadastro','recusar']]
-          : f.status==='bloqueado' ? [['btn','Desbloquear acesso','aprovar']] : [['btn-linha','Bloquear acesso ao app','bloquear']]).concat(f.status!=='pendente'?[['btn-linha excluir','Excluir professor','excluir']]:[]);
+          : f.status==='bloqueado' ? [['btn','Desbloquear acesso','aprovar']] : [['btn-linha','Bloquear acesso ao app','bloquear']]).concat(f.status!=='pendente'?[['btn-linha excluir','Excluir profissional','excluir']]:[]);
   $('#f-acoes').innerHTML = A.map(([c,t,a])=>`<button class="${c}" data-a="${a}">${t}</button>`).join('');
   $('#f-acoes').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     const a=b.dataset.a;
-    if(a==='aprovar'){ if(!f.crefOk) return toast('Marque o CREF como conferido antes de aprovar.'); f.status='ativo'; f.cargo=f.cargo.replace(' (cadastro novo)',''); toast('Acesso liberado para '+f.nome+'.'); }
+    if(a==='aprovar'){ if(!f.crefOk) return toast('Marque o registro profissional como conferido antes de aprovar.'); f.status='ativo'; f.cargo=f.cargo.replace(' (cadastro novo)',''); toast('Acesso liberado para '+f.nome+'.'); }
     if(a==='recusar'){ FUNC.splice(FUNC.indexOf(f),1); toast('Cadastro recusado.'); return ir('gestor'); }
     if(a==='excluir'){ if(!confirm('Excluir '+f.nome+'? O cadastro, o CREF e o certificado serão apagados e não dá para desfazer. Os alunos e treinos dele continuam na academia.')) return; FUNC.splice(FUNC.indexOf(f),1); toast(f.nome+' foi excluído.'); return ir('gestor'); }
     if(a==='bloquear'){ if(!confirm('Bloquear o acesso de '+f.nome+' ao app?')) return; f.status='bloqueado'; toast(f.nome+' não acessa mais o app.'); }
@@ -1458,20 +1539,33 @@ function somaNome(t){
   if (o[1][1]-o[2][1] <= 0.5) return C(nome[o[0][0]]) + ' equilibrado';
   return C(nome[o[0][0]]) + ' ' + adj[o[1][0]];
 }
-function somatocarta(t){
+// Bonecos do somatotipo (desenho simples: endo arredondado, meso em V, ecto longilíneo)
+function boneco(tipo, cor, alt){
+  const c=cor||'#C9CED3', h=alt||84;
+  const F={
+    endo:`<circle cx="30" cy="11" r="8.5"/><path d="M15 26 Q30 20 45 26 Q53 44 48 60 Q30 68 12 60 Q7 44 15 26Z"/><path d="M15 28 Q7 40 9 54" stroke-width="7"/><path d="M45 28 Q53 40 51 54" stroke-width="7"/><path d="M20 62 L19 94" stroke-width="9"/><path d="M40 62 L41 94" stroke-width="9"/>`,
+    meso:`<circle cx="30" cy="10" r="7.5"/><path d="M8 24 Q30 18 52 24 L44 52 Q30 56 16 52Z"/><path d="M8 26 Q2 40 6 54" stroke-width="7"/><path d="M52 26 Q58 40 54 54" stroke-width="7"/><path d="M22 54 L20 94" stroke-width="8"/><path d="M38 54 L40 94" stroke-width="8"/>`,
+    ecto:`<circle cx="30" cy="9" r="7"/><path d="M23 20 Q30 18 37 20 L36 56 Q30 58 24 56Z"/><path d="M23 22 L17 54" stroke-width="3.5"/><path d="M37 22 L43 54" stroke-width="3.5"/><path d="M27 57 L26 96" stroke-width="4"/><path d="M33 57 L34 96" stroke-width="4"/>`
+  }[tipo];
+  return `<svg viewBox="0 0 60 98" height="${h}" aria-hidden="true"><g fill="${c}" stroke="${c}" stroke-linecap="round">${F}</g></svg>`;
+}
+function somatocarta(t){ return ''; // somatocarta (triângulo) removida a pedido; ficam só os bonecos
+}
+function somatocartaAntiga(t){
   const x = t.ecto - t.endo, y = 2*t.meso - (t.endo + t.ecto);
-  const X = (v) => 150 + v*16, Y = (v) => 150 - v*9.5;
+  const X = (v) => 160 + v*16, Y = (v) => 210 - v*9.5;
   const E=[X(-7.5),Y(-5.5)], M=[X(0),Y(13)], C=[X(7.5),Y(-5.5)];
-  return `<svg viewBox="0 0 300 300" width="100%" role="img" aria-label="Somatocarta: ponto em x ${fmt(x)}, y ${fmt(y)}" style="max-width:300px;display:block;margin:0 auto">
+  const dom = Object.entries(t).sort((a,b)=>b[1]-a[1])[0][0];
+  const fig=(tp,px,py)=>`<g transform="translate(${px-17},${py-28})">${boneco(tp, tp===dom?'#FF5A4F':'#7D8690', 56).replace('<svg ','<svg width="34" ')}</g>`;
+  return `<svg viewBox="0 0 320 370" width="100%" role="img" aria-label="Somatocarta: ponto em x ${fmt(x)}, y ${fmt(y)}" style="max-width:320px;display:block;margin:0 auto">
     <path d="M${E} Q${X(-6)},${Y(8)} ${M} Q${X(6)},${Y(8)} ${C} Q${X(0)},${Y(-11)} ${E}Z" fill="#262C33" stroke="#4A525C" stroke-width="1.5"/>
     <path d="M${X(0)},${Y(0)} L${M}M${X(0)},${Y(0)} L${E}M${X(0)},${Y(0)} L${C}" stroke="#4A525C" stroke-dasharray="3 4"/>
-    <text x="${M[0]}" y="${M[1]-8}" fill="#C9CED3" font-size="12" text-anchor="middle">Mesomorfo</text>
-    <text x="${E[0]-2}" y="${E[1]+20}" fill="#C9CED3" font-size="12" text-anchor="start">Endomorfo</text>
-    <text x="${C[0]+2}" y="${C[1]+20}" fill="#C9CED3" font-size="12" text-anchor="end">Ectomorfo</text>
+    ${fig('meso',M[0],M[1]-30)}${fig('endo',E[0]-4,E[1]+30)}${fig('ecto',C[0]+4,C[1]+30)}
     <circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="#DC2328" stroke="#fff" stroke-width="2"/>
   </svg>`;
 }
-const somaHTML = (t) => [['Endo',t.endo],['Meso',t.meso],['Ecto',t.ecto]].map(([n,v])=>`<div><b style="font-family:Montserrat,sans-serif;font-size:24px">${fmt(v)}</b><div class="peq">${n}</div></div>`).join('');
+const somaHTML = (t) => { const dom=Object.entries(t).sort((a,b)=>b[1]-a[1])[0][0];
+  return [['endo','Endomorfo',t.endo,'mais gordura corporal'],['meso','Mesomorfo',t.meso,'mais músculo e ossatura'],['ecto','Ectomorfo',t.ecto,'mais longilíneo']].map(([k,n,v,d])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;padding:8px 4px;border-radius:14px;${k===dom?'background:rgba(220,35,40,.15);outline:1.5px solid #FF5A4F':''}">${boneco(k, k===dom?'#FF5A4F':'#A3ABB3', 78)}<b style="font-family:Montserrat,sans-serif;font-size:22px">${fmt(v)}</b><span style="font-size:12px;font-weight:600">${n}</span><span class="peq" style="font-size:11px;text-align:center">${d}</span></div>`).join(''); };
 
 // Avaliação do aluno (exemplo da Aluno)
 estado.abaAl='resumo';
@@ -1508,7 +1602,7 @@ function calcAv(){
     <div><span class="peq">Pressão arterial</span><b>${fmt(m.pas,0)}/${fmt(m.pad,0)}</b><span class="peq">${isFinite(m.pas+m.pad)?paClasse(m.pas,m.pad):'—'}</span></div>
     <div><span class="peq">Relação cintura-quadril</span><b>${fmt(rcq,2)}</b><span class="peq">FC repouso ${fmt(m.fc,0)} bpm</span></div>
     <div><span class="peq">Somatotipo</span><b>${ok?fmt(t.endo)+' – '+fmt(t.meso)+' – '+fmt(t.ecto):'—'}</b><span class="peq">${ok?somaNome(t):'preencha as medidas'}</span></div>`;
-  $('#pr-carta').innerHTML = ok ? somatocarta(t) : '';
+  $('#pr-carta').innerHTML = ok ? `<div class="linha" style="gap:6px;align-items:stretch;margin-top:8px">${somaHTML(t)}</div>` + somatocarta(t) : '';
 }
 
 // ===== Cronômetro =====
