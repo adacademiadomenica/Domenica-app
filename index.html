@@ -98,6 +98,51 @@ td{text-align:right;padding:5px 0}
 .res-av b{font-size:17px}
 .toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:#F2F4F5;color:#111418;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
 .toast.on{opacity:1}
+select{min-height:48px;border-radius:14px;border:1.5px solid #2E353D;background:#1C2127;color:#F2F4F5;padding:0 12px;font:400 16px Inter,sans-serif;width:100%}
+input[type=file]{padding:10px 12px;font-size:14px}
+input[type=date]{color-scheme:dark}
+.ok-txt{color:#6FD08C}.aviso-txt{color:#FFB547}.ruim-txt{color:#FF5A4F}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.st.ok{background:rgba(111,208,140,.15);color:#6FD08C}.st.aviso{background:rgba(255,181,71,.15);color:#FFB547}.st.ruim{background:rgba(255,90,79,.15);color:#FF5A4F}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chips button{min-height:40px;border-radius:999px;border:1.5px solid #2E353D;background:#1C2127;color:#C9CED3;font-weight:600;font-size:14px;padding:0 14px;white-space:nowrap}
+.chips button.on{background:#DC2328;border-color:#DC2328;color:#fff}
+.mexe{background:#1C2127;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.mexe .cps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mexe .cps label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#A3ABB3}
+.mexe .cps input{min-height:42px;border-radius:10px;padding:0 8px;font-size:15px}
+.mini{min-width:40px;min-height:40px;border-radius:10px;border:0;background:#2A3038;color:#F2F4F5;font-size:15px;display:flex;align-items:center;justify-content:center}
+.modal .card.alto{max-height:88vh;overflow:auto}
+.lib-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #262C33}
+.dados{display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:8px;font-size:14px}
+.dados span:nth-child(odd){color:#A3ABB3}
+.atn{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#262C33}
+.atn i{width:10px;height:10px;border-radius:5px;margin-top:5px;flex-shrink:0}
+.atn.ruim i{background:#FF5A4F}.atn.aviso i{background:#FFB547}.atn.ok i{background:#6FD08C}
+.atn b{display:block;font-size:14px}.atn span{font-size:13px;color:#C9CED3;line-height:1.4}
+.banner{border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}
+.banner.ruim{background:#DC2328;color:#fff}.banner.aviso{background:#FFB547;color:#111418}.banner.ok{background:rgba(111,208,140,.15);color:#6FD08C}
+.parq{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#1C2127}
+.parq p{margin:0;font-size:14px;line-height:1.4}
+.sn{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sn button{min-height:44px;border-radius:10px;border:1.5px solid #2E353D;background:transparent;color:#C9CED3;font-weight:600}
+.sn button.sim{background:#DC2328;border-color:#DC2328;color:#fff}.sn button.nao{background:#2A3038;border-color:#4A525C;color:#fff}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fotos figure{margin:0;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#A3ABB3;text-align:center}
+.fotos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#262C33}
+.horas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.horas button,.datas button{min-height:44px;border-radius:12px;border:1.5px solid #2E353D;background:#1C2127;color:#F2F4F5;font-weight:600}
+.horas button.on,.datas button.on{background:#DC2328;border-color:#DC2328}
+.datas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.datas button{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;min-height:54px}
+.datas button b{font-size:16px}
+.ex-bloco{background:#1C2127;border-radius:16px}
+.ex-bloco .ex-linha{background:transparent}
+.pse{display:grid;grid-template-columns:auto repeat(11,1fr);gap:3px;align-items:center;padding:0 10px 10px 14px}
+.pse span{font-size:11px;font-weight:700;color:#A3ABB3;margin-right:4px}
+.pse button{min-height:34px;border-radius:8px;border:2px solid transparent;color:#111418;font-weight:800;font-size:12px;padding:0}
+.pse button.on{border-color:#fff;outline:2px solid #111418;outline-offset:-4px}
+.pill.cron{background:rgba(255,90,79,.15);color:#FF5A4F}
 @media (prefers-reduced-motion: reduce){.toast{transition:none}}
 </style>
 </head>
@@ -109,11 +154,11 @@ td{text-align:right;padding:5px 0}
   <div class="conteudo" style="gap:22px;padding-top:40px">
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
       <img src="logo.png" alt="Academia Domênica fitness" width="150" height="150">
-      <span class="sub">App do aluno e do professor</span>
+      <span class="sub">App do aluno, do professor e da gestão</span>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px">
       <span class="peq">Entrar como</span>
-      <div class="seg" data-perfil="login"><button class="on" data-p="aluno">Aluno</button><button data-p="prof">Professor</button></div>
+      <div class="seg" data-perfil="login" style="grid-template-columns:repeat(3,1fr)"><button class="on" data-p="aluno">Aluno</button><button data-p="prof">Professor</button><button data-p="gestor">Gestor</button></div>
       <span class="peq" id="login-dica">Veja seu treino, suas avaliações e reserve aulas.</span>
     </div>
     <form id="form-login" style="display:flex;flex-direction:column;gap:14px">
@@ -137,7 +182,18 @@ td{text-align:right;padding:5px 0}
       <label class="campo">Nome completo<input type="text" autocomplete="name" placeholder="Seu nome"></label>
       <label class="campo">E-mail<input type="email" autocomplete="email" placeholder="seu@email.com"></label>
       <label class="campo">WhatsApp<input type="tel" autocomplete="tel" placeholder="(21) 9 0000-0000"></label>
-      <label class="campo" id="campo-codigo" hidden>Código de professor da academia<input type="text" placeholder="Ex.: PROF-0000" style="border-color:#FF5A4F"></label>
+      <div id="campos-prof" hidden style="display:flex;flex-direction:column;gap:12px">
+        <div class="secao">Dados pessoais</div>
+        <div class="grade2"><label class="campo">CPF<input type="text" inputmode="numeric" placeholder="000.000.000-00"></label><label class="campo">Nascimento<input type="date"></label></div>
+        <label class="campo">Endereço<input type="text" autocomplete="street-address" placeholder="Rua, número, bairro, cidade"></label>
+        <label class="campo">Contato de emergência<input type="text" placeholder="Nome e telefone"></label>
+        <div class="secao">Registro profissional</div>
+        <div class="grade2"><label class="campo">Nº do CREF<input type="text" id="cad-cref" placeholder="000000-G"></label><label class="campo">Região<select><option>CREF1 · RJ/ES</option><option>Outra região</option></select></label></div>
+        <label class="campo">Formação<select><option>Bacharelado em Ed. Física</option><option>Licenciatura em Ed. Física</option><option>Licenciatura e bacharelado</option></select></label>
+        <div class="secao">Suporte Básico de Vida (SBV)</div>
+        <label class="campo">Certificado do curso (foto ou PDF)<input type="file" id="cad-sbv-arq" accept="image/*,application/pdf"></label>
+        <label class="campo">Data de conclusão do curso<input type="date" id="cad-sbv-data"></label>
+      </div>
       <label class="campo">Crie uma senha<input type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></label>
       <span class="peq" id="cad-dica" style="line-height:1.4">Depois de criar a conta, a recepção confirma sua matrícula e seu professor libera o treino.</span>
       <button class="btn" type="submit">Criar minha conta</button>
@@ -152,10 +208,13 @@ td{text-align:right;padding:5px 0}
       <div><span class="peq">Academia Domênica</span><h1>Olá, Camila</h1></div>
       <button class="icone" aria-label="Avisos" onclick="toast('Aviso: confira o horário de feriado na recepção.')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
     </div>
+    <div id="aniv-aluno"></div>
+    <div class="card" style="flex-direction:row;align-items:flex-start;gap:12px;padding:14px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF5A4F" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><div><span class="rotulo">Frase do dia</span><div id="frase" style="font-weight:600;line-height:1.4;margin-top:4px"></div></div></div>
     <button class="card" id="presenca" style="background:#DC2328;flex-direction:row;align-items:center;gap:16px;border:0;color:#fff;text-align:left" onclick="registrarPresenca()">
       <span style="width:64px;height:64px;flex-shrink:0;border-radius:32px;background:#111418;display:flex;align-items:center;justify-content:center"><svg id="presenca-ic" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FF5A4F" stroke-width="2" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></span>
       <span style="display:flex;flex-direction:column;gap:4px"><h2 id="presenca-tit">Registrar treino de hoje</h2><span style="font-size:14px;line-height:1.35" id="presenca-sub">A entrada é pela catraca. Aqui você marca seu treino para acompanhar a frequência.</span></span>
     </button>
+    <button class="desc" style="min-height:48px;justify-content:center;font-size:15px" onclick="cronoLivre()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>Abrir cronômetro</button>
     <div class="card">
       <div class="entre"><h3>Sua semana</h3><span class="peq" id="semana-txt"></span></div>
       <div id="semana" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px;color:#A3ABB3"></div>
@@ -167,7 +226,7 @@ td{text-align:right;padding:5px 0}
     </div>
     <div class="grade2">
       <div class="met"><span class="peq">Mensalidade</span><span style="font-weight:600">Em dia ✓</span></div>
-      <div class="met"><span class="peq">Próxima avaliação</span><span style="font-weight:600">02/02</span></div>
+      <button class="met" style="border:0;color:#F2F4F5;text-align:left" onclick="ir('avaliacao')"><span class="peq">Próxima avaliação</span><span style="font-weight:600" id="ini-aval"></span></button>
     </div>
   </div>
 </section>
@@ -184,8 +243,9 @@ td{text-align:right;padding:5px 0}
 <!-- ALUNO: TREINO -->
 <section class="tela" id="treino">
   <div class="conteudo" style="padding-bottom:120px">
-    <div class="entre" style="align-items:flex-start"><div><span class="peq">Montado pelo Prof. [nome]</span><h1>Treino A · Inferiores</h1></div><button class="desc" onclick="cronoLivre()" aria-label="Abrir cronômetro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>Cronômetro</button></div>
-    <span class="peq" style="margin-top:-6px">Toque no relógio de cada exercício para contar o descanso.</span>
+    <div class="entre" style="align-items:flex-start"><div><span class="peq">Montado pelo Prof. Carlos R.</span><h1 id="treino-tit"></h1></div><button class="desc" onclick="cronoLivre()" aria-label="Abrir cronômetro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>Cronômetro</button></div>
+    <div class="chips" id="div-aluno"></div>
+    <span class="peq">Marque o exercício ao terminar e dê a nota de esforço (PSE de 0 a 10). Toque no relógio para contar o descanso.</span>
     <div style="display:flex;flex-direction:column;gap:8px">
       <div class="entre" style="font-size:13px"><span style="color:#A3ABB3">Progresso</span><b id="prog-txt"></b></div>
       <div class="barra" id="barra"></div>
@@ -198,30 +258,34 @@ td{text-align:right;padding:5px 0}
 <!-- ALUNO: AVALIAÇÃO -->
 <section class="tela" id="avaliacao">
   <div class="conteudo">
-    <div><h1>Minhas avaliações</h1><span class="sub">Última: 02/12 · Prof. [nome]</span></div>
-    <div class="grade2">
-      <div class="met"><span class="peq">Peso</span><b>64,2 kg</b><span class="bom">↓ 1,8 kg</span></div>
-      <div class="met"><span class="peq">Altura</span><b>165 cm</b><span class="peq">sem mudança</span></div>
-      <div class="met"><span class="peq">IMC</span><b id="al-imc"></b><span class="bom" id="al-imc-c"></span></div>
-      <div class="met"><span class="peq">Gordura corporal</span><b>26,5%</b><span class="bom">↓ 2,1 pontos</span></div>
-      <div class="met"><span class="peq">Pressão arterial</span><b>118/76</b><span class="bom" id="al-pa-c"></span></div>
-      <div class="met"><span class="peq">Massa magra</span><b>47,2 kg</b><span class="bom">↑ 0,6 kg</span></div>
+    <div><h1>Minhas avaliações</h1><span class="sub">Última: 02/12 · Prof. Carlos R.</span></div>
+    <div class="chips" id="al-abas"></div>
+    <div id="al-p-resumo" style="display:flex;flex-direction:column;gap:16px">
+      <div id="al-agenda"></div>
+      <div class="card"><h3>O que merece mais atenção</h3><div id="al-atencao" style="display:flex;flex-direction:column;gap:8px"></div></div>
+      <div class="grade2">
+        <div class="met"><span class="peq">Peso</span><b>64,2 kg</b><span class="bom">↓ 1,8 kg</span></div>
+        <div class="met"><span class="peq">Altura</span><b>165 cm</b><span class="peq">sem mudança</span></div>
+        <div class="met"><span class="peq">IMC</span><b id="al-imc"></b><span class="bom" id="al-imc-c"></span></div>
+        <div class="met"><span class="peq">Gordura corporal</span><b>26,5%</b><span class="bom">↓ 2,1 pontos</span></div>
+        <div class="met"><span class="peq">Pressão arterial</span><b>118/76</b><span class="bom" id="al-pa-c"></span></div>
+        <div class="met"><span class="peq">Massa magra</span><b>47,2 kg</b><span class="bom">↑ 0,6 kg</span></div>
+      </div>
+      <div class="card">
+        <div class="entre"><h3>Somatotipo</h3><span class="peq">Heath-Carter</span></div>
+        <div class="linha" style="justify-content:space-around;text-align:center" id="al-soma"></div>
+        <span style="font-weight:600;text-align:center" id="al-soma-c"></span>
+        <div id="al-carta"></div>
+      </div>
+      <div class="card">
+        <h3>Medidas (cm)</h3>
+        <table><thead><tr><th>Local</th><th>03/10</th><th>02/12</th></tr></thead>
+        <tbody><tr><td>Cintura</td><td style="color:#C9CED3">78</td><td><b>75</b></td></tr><tr><td>Quadril</td><td style="color:#C9CED3">101</td><td><b>99</b></td></tr><tr><td>Braço direito</td><td style="color:#C9CED3">28</td><td><b>28,5</b></td></tr><tr><td>Coxa direita</td><td style="color:#C9CED3">58</td><td><b>57</b></td></tr></tbody></table>
+      </div>
     </div>
-    <div class="card">
-      <div class="entre"><h3>Somatotipo</h3><span class="peq">Heath-Carter</span></div>
-      <div class="linha" style="justify-content:space-around;text-align:center" id="al-soma"></div>
-      <span style="font-weight:600;text-align:center" id="al-soma-c"></span>
-      <div id="al-carta"></div>
-    </div>
-    <div class="card">
-      <h3>Medidas (cm)</h3>
-      <table><thead><tr><th>Local</th><th>03/10</th><th>02/12</th></tr></thead>
-      <tbody><tr><td>Cintura</td><td style="color:#C9CED3">78</td><td><b>75</b></td></tr><tr><td>Quadril</td><td style="color:#C9CED3">101</td><td><b>99</b></td></tr><tr><td>Braço direito</td><td style="color:#C9CED3">28</td><td><b>28,5</b></td></tr><tr><td>Coxa direita</td><td style="color:#C9CED3">58</td><td><b>57</b></td></tr></tbody></table>
-    </div>
-    <div class="card" style="background:#DC2328;flex-direction:row;align-items:center;color:#fff">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-      <span style="font-size:14px;font-weight:600;line-height:1.35">Próxima reavaliação: 02/02 · o treino será ajustado</span>
-    </div>
+    <div id="al-p-evol" hidden></div>
+    <div id="al-p-fotos" hidden></div>
+    <div id="al-p-anam" hidden></div>
   </div>
 </section>
 
@@ -229,7 +293,7 @@ td{text-align:right;padding:5px 0}
 <section class="tela" id="professor">
   <div class="conteudo">
     <div class="entre">
-      <div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Área do professor</span><h1>Olá, Prof. [nome]</h1></div>
+      <div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Área do professor</span><h1>Olá, Prof. Carlos</h1></div>
       <button class="link" onclick="sair()">Sair</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
@@ -237,6 +301,7 @@ td{text-align:right;padding:5px 0}
       <div class="met"><b style="color:#FFB547">4</b><span class="peq">reavaliações na semana</span></div>
       <div class="met"><b style="color:#FFB547">6</b><span class="peq">treinos para trocar</span></div>
     </div>
+    <div class="card" id="prof-aniv"></div>
     <label class="campo">Buscar aluno<input type="search" id="busca" placeholder="Nome do aluno"></label>
     <div id="lista-alunos" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
@@ -247,14 +312,19 @@ td{text-align:right;padding:5px 0}
   <div class="conteudo">
     <button class="link" onclick="ir('professor')">← Meus alunos</button>
     <div class="linha"><span class="avatar" id="ficha-ini" style="width:52px;height:52px;border-radius:26px"></span><div><h1 id="ficha-nome"></h1><span class="peq">Objetivo: hipertrofia · 3×/semana</span><br><span class="peq" id="ficha-omni"></span></div></div>
-    <div class="seg" id="ficha-abas"><button class="on" data-aba="t">Treino</button><button data-aba="a">Avaliação</button></div>
-    <div id="aba-t" style="display:flex;flex-direction:column;gap:8px">
-      <div class="entre"><h3>Treino A · Peito e tríceps</h3><span class="peq">Treino B, C</span></div>
+    <div id="ficha-agenda"></div>
+    <div class="card" style="padding:14px"><h3>O que merece mais atenção</h3><div id="ficha-atencao" style="display:flex;flex-direction:column;gap:8px"></div></div>
+    <div class="chips" id="ficha-abas"></div>
+    <div id="aba-t" class="aba" style="display:flex;flex-direction:column;gap:10px">
+      <div class="entre"><h3>Montagem de treino</h3><span class="peq" id="div-info"></span></div>
+      <div class="chips" id="div-prof"></div>
+      <label class="campo">Nome do treino<input type="text" id="div-nome" placeholder="Ex.: Peito e tríceps"></label>
       <div id="ficha-ex" style="display:flex;flex-direction:column;gap:8px"></div>
-      <button class="btn-linha" onclick="addEx()">+ Adicionar exercício</button>
-      <button class="btn" onclick="toast('Treino enviado! O aluno já vê no app.')">Enviar treino para o aluno</button>
+      <button class="btn-linha" onclick="abrirBiblioteca()">+ Adicionar exercício da biblioteca</button>
+      <label class="campo">Observações para o aluno<input type="text" id="div-obs" placeholder="Ex.: cadência controlada, 2 s na descida"></label>
+      <button class="btn" onclick="enviarTreino()">Enviar treino para o aluno</button>
     </div>
-    <form id="aba-a" hidden style="display:flex;flex-direction:column;gap:12px">
+    <form id="aba-a" class="aba" hidden style="display:flex;flex-direction:column;gap:12px">
       <div class="entre"><h3>Nova avaliação · 16/12</h3><span class="peq">anterior: 14/10</span></div>
       <div id="campos-av" style="display:flex;flex-direction:column;gap:10px"></div>
       <div class="card" style="background:#1C2127;padding:14px">
@@ -264,6 +334,78 @@ td{text-align:right;padding:5px 0}
       </div>
       <button class="btn" type="submit">Salvar e liberar para o aluno</button>
     </form>
+    <div id="aba-s" class="aba" hidden style="display:flex;flex-direction:column;gap:12px">
+      <div id="sessao-cronica"></div>
+      <div><h3>Sessão de hoje · aferição antes do treino</h3><span class="peq">PA, FC e glicemia capilar (HGT). O app avisa na hora se algo pede cuidado.</span></div>
+      <div class="grade2">
+        <label class="campo">PA sistólica (mmHg)<input data-v="pas" inputmode="numeric" placeholder="120"></label>
+        <label class="campo">PA diastólica (mmHg)<input data-v="pad" inputmode="numeric" placeholder="80"></label>
+        <label class="campo">FC repouso (bpm)<input data-v="fc" inputmode="numeric" placeholder="70"></label>
+        <label class="campo">HGT (mg/dL)<input data-v="hgt" inputmode="numeric" placeholder="100"></label>
+      </div>
+      <div id="sessao-alerta"></div>
+      <button class="btn" onclick="salvaSessao()">Registrar aferição</button>
+      <span class="peq" style="line-height:1.4">Limites de referência para orientar a equipe, não substituem avaliação médica. Ajuste-os com o responsável técnico da academia. Em caso de sintomas (dor no peito, falta de ar, tontura, confusão), interrompa e acione o atendimento de emergência.</span>
+      <div class="card" style="padding:14px"><h3>Últimas aferições</h3><div id="sessao-hist"></div></div>
+    </div>
+    <div id="aba-n" class="aba" hidden style="display:flex;flex-direction:column;gap:12px"></div>
+    <div id="aba-e" class="aba" hidden style="display:flex;flex-direction:column;gap:12px"></div>
+    <div id="aba-f" class="aba" hidden style="display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+</section>
+
+<!-- CADASTRO PENDENTE -->
+<section class="tela" id="pendente">
+  <div class="conteudo" style="justify-content:center;text-align:center;align-items:center;gap:18px">
+    <img src="logo.png" alt="" width="110" height="110">
+    <h1>Cadastro enviado!</h1>
+    <span class="sub" style="line-height:1.5;max-width:320px">O gestor da academia vai conferir seu CREF e seu certificado de Suporte Básico de Vida. Quando aprovar, você recebe um aviso e já pode entrar.</span>
+    <button class="btn" onclick="ir('login')">Voltar ao login</button>
+  </div>
+</section>
+
+<!-- PROFESSOR: PERFIL -->
+<section class="tela" id="perfil">
+  <div class="conteudo">
+    <div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Meu cadastro</span><h1>Prof. Carlos R.</h1></div>
+    <div class="card"><div class="entre"><h3>Dados pessoais</h3><button class="link" onclick="toast('Na versão final, abre a edição dos dados.')">Editar</button></div><div class="dados" id="perfil-dados"></div></div>
+    <div class="card"><div class="entre"><h3>CREF</h3><span class="st ok">Ativo</span></div><div class="dados" id="perfil-cref"></div></div>
+    <div class="card">
+      <div class="entre"><h3>Suporte Básico de Vida</h3><span id="perfil-sbv-st"></span></div>
+      <div class="dados" id="perfil-sbv"></div>
+      <label class="campo">Enviar certificado novo<input type="file" id="perfil-arq" accept="image/*,application/pdf"></label>
+      <label class="campo">Data de conclusão<input type="date" id="perfil-data"></label>
+      <button class="btn" onclick="atualizaSBV()">Enviar para o gestor conferir</button>
+    </div>
+  </div>
+</section>
+
+<!-- GESTOR: EQUIPE -->
+<section class="tela" id="gestor">
+  <div class="conteudo">
+    <div class="entre"><div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Gestão</span><h1>Equipe</h1></div><button class="link" onclick="sair()">Sair</button></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" id="g-num"></div>
+    <div class="card" id="g-aniv"></div>
+    <div class="chips" id="g-filtro"></div>
+    <div id="g-lista" style="display:flex;flex-direction:column;gap:8px"></div>
+    <span class="peq" style="line-height:1.4">Validade do certificado de SBV considerada: 2 anos a partir da conclusão. A gestão pode mudar esse prazo.</span>
+  </div>
+</section>
+
+<!-- GESTOR: FUNCIONÁRIO -->
+<section class="tela" id="func">
+  <div class="conteudo">
+    <button class="link" onclick="ir('gestor')">← Equipe</button>
+    <div class="linha"><span class="avatar" id="f-ini" style="width:52px;height:52px;border-radius:26px"></span><div><h1 id="f-nome"></h1><span class="peq" id="f-cargo"></span></div></div>
+    <div id="f-pend"></div>
+    <div class="card"><h3>Dados pessoais</h3><div class="dados" id="f-dados"></div></div>
+    <div class="card"><div class="entre"><h3>CREF</h3><span class="st aviso" id="f-cref-st">Conferir</span></div><div class="dados" id="f-cref"></div>
+      <a href="https://www.cref1.org.br" target="_blank" rel="noopener" class="link">Consultar no site do CREF1 →</a>
+      <button class="btn-linha" id="f-cref-ok">Marcar CREF como conferido</button></div>
+    <div class="card"><div class="entre"><h3>Suporte Básico de Vida</h3><span id="f-sbv-st"></span></div><div class="dados" id="f-sbv"></div>
+      <button class="btn-linha" onclick="verCertificado()">Ver certificado</button>
+      <button class="btn-linha" onclick="toast('Aviso enviado ao professor para mandar o certificado atualizado.')">Pedir certificado atualizado</button></div>
+    <div id="f-acoes" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
 </section>
 
@@ -274,9 +416,15 @@ td{text-align:right;padding:5px 0}
   <button data-ir="avaliacao"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Avaliação</button>
   <button data-ir="sair"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Sair</button>
 </nav>
-<nav class="abas" id="nav-prof" hidden style="grid-template-columns:repeat(3,1fr)">
+<nav class="abas" id="nav-prof" hidden style="grid-template-columns:repeat(4,1fr)">
   <button data-ir="professor"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 4 6"/></svg>Alunos</button>
   <button data-ir="aulas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+  <button data-ir="perfil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Meu perfil</button>
+  <button data-ir="sair"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Sair</button>
+</nav>
+<nav class="abas" id="nav-gestor" hidden style="grid-template-columns:repeat(3,1fr)">
+  <button data-ir="gestor"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 4 6"/></svg>Equipe</button>
+  <button data-ir="aulas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Aulas</button>
   <button data-ir="sair"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Sair</button>
 </nav>
 </div>
@@ -299,6 +447,29 @@ td{text-align:right;padding:5px 0}
     <button class="link" style="align-self:center" onclick="$('#modal-omni').classList.remove('on')">Voltar ao treino</button>
   </div>
 </div>
+<div class="modal" id="modal-lib">
+  <div class="card alto" role="dialog" aria-labelledby="lib-t">
+    <div class="entre"><h2 id="lib-t">Biblioteca de exercícios</h2><button class="mini" aria-label="Fechar" onclick="$('#modal-lib').classList.remove('on')">✕</button></div>
+    <input type="search" id="lib-busca" placeholder="Buscar exercício">
+    <div class="chips" id="lib-grupos"></div>
+    <div id="lib-lista"></div>
+    <button class="btn" onclick="$('#modal-lib').classList.remove('on')">Pronto</button>
+  </div>
+</div>
+<div class="modal" id="modal-cert">
+  <div class="card alto" role="dialog" aria-labelledby="cert-t">
+    <div class="entre"><h2 id="cert-t">Certificado de SBV</h2><button class="mini" aria-label="Fechar" onclick="$('#modal-cert').classList.remove('on')">✕</button></div>
+    <div id="cert-corpo"></div>
+  </div>
+</div>
+<div class="modal" id="modal-agenda">
+  <div class="card alto" role="dialog" aria-labelledby="ag-t">
+    <div class="entre"><h2 id="ag-t">Reagendar avaliação</h2><button class="mini" aria-label="Fechar" onclick="$('#modal-agenda').classList.remove('on')">✕</button></div>
+    <span class="peq">Escolha o dia</span><div class="datas" id="ag-datas"></div>
+    <span class="peq">Escolha o horário</span><div class="horas" id="ag-horas"></div>
+    <button class="btn" id="ag-ok">Confirmar novo horário</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -306,7 +477,7 @@ td{text-align:right;padding:5px 0}
 const estado = {
   perfil: 'aluno', perfilCad: 'aluno', dia: 'qua',
   reservas: { 'qua-j19': true }, fila: {},
-  feitos: { agach: true, leg: true },
+  feitos: { 'A-0': true, 'A-1': true }, divAluno: 'A', alunoFicha: 'CM', divProf: 'A', filtroG: 'todos', libGrupo: 'Todos',
   semana: [true, true, null, false, false, false, false]
 };
 
@@ -320,27 +491,48 @@ GRADE.qua = GRADE.seg; GRADE.sex = GRADE.seg; GRADE.qui = GRADE.ter;
 const LOTADAS = { 'qui-s18': true, 'qua-z07': true };
 const DIAS = [['qua','Hoje','16'],['qui','Qui','17'],['sex','Sex','18'],['sab','Sáb','19'],['seg','Seg','21']];
 
-const EXERCICIOS = [
-  { id:'agach', nome:'Agachamento livre', series:'4 × 10', desc:'90s', carga:'30 kg' },
-  { id:'leg', nome:'Leg press 45°', series:'4 × 12', desc:'90s', carga:'120 kg' },
-  { id:'stiff', nome:'Stiff com halteres', series:'3 × 12', desc:'60s', carga:'2 × 12 kg' },
-  { id:'cad', nome:'Cadeira extensora', series:'3 × 15', desc:'60s', carga:'35 kg' },
-  { id:'flex', nome:'Mesa flexora', series:'3 × 12', desc:'60s', carga:'30 kg' },
-  { id:'pant', nome:'Panturrilha em pé', series:'4 × 15', desc:'45s', carga:'40 kg' }
+// Exercício: nome, grupo, séries, repetições, carga, descanso (s)
+const ex = (nome, grupo, s, r, carga, d) => ({ nome, grupo, s, r, carga, d });
+estado.treinos = {
+  CM: { A: { nome:'Inferiores', obs:'', ex:[ ex('Agachamento livre','Pernas',4,'10','30 kg',90), ex('Leg press 45°','Pernas',4,'12','120 kg',90), ex('Stiff com halteres','Posterior de coxa',3,'12','2 × 12 kg',60), ex('Cadeira extensora','Pernas',3,'15','35 kg',60), ex('Mesa flexora','Posterior de coxa',3,'12','30 kg',60), ex('Panturrilha em pé','Panturrilha',4,'15','40 kg',45) ] },
+        B: { nome:'Superiores', obs:'', ex:[ ex('Supino reto','Peito',3,'12','20 kg',60), ex('Puxada frente','Costas',3,'12','35 kg',60), ex('Desenvolvimento com halteres','Ombros',3,'12','2 × 6 kg',60), ex('Rosca direta','Bíceps',3,'12','10 kg',45), ex('Tríceps corda','Tríceps',3,'12','15 kg',45), ex('Prancha','Abdômen',3,'30 s','peso corporal',30) ] } },
+  JP: { A: { nome:'Peito e tríceps', obs:'', ex:[ ex('Supino reto','Peito',4,'10','40 kg',90), ex('Supino inclinado com halteres','Peito',3,'12','2 × 14 kg',60), ex('Crucifixo máquina','Peito',3,'12','35 kg',60), ex('Tríceps corda','Tríceps',3,'12','20 kg',60), ex('Tríceps francês','Tríceps',3,'10','10 kg',60) ] },
+        B: { nome:'Costas e bíceps', obs:'', ex:[ ex('Puxada frente','Costas',4,'10','55 kg',90), ex('Remada baixa','Costas',3,'12','50 kg',60), ex('Rosca direta','Bíceps',3,'10','20 kg',60) ] },
+        C: { nome:'Pernas e ombros', obs:'', ex:[ ex('Agachamento livre','Pernas',4,'8','60 kg',120), ex('Leg press 45°','Pernas',4,'12','200 kg',90), ex('Elevação lateral','Ombros',3,'15','2 × 8 kg',45) ] } }
+};
+const treinosDe = (ini) => estado.treinos[ini] || (estado.treinos[ini] = { A: { nome:'', obs:'', ex:[] } });
+
+const BIBLIOTECA = {
+  'Peito':['Supino reto','Supino inclinado com halteres','Supino declinado','Crucifixo máquina','Crucifixo com halteres','Crossover','Flexão de braço','Peck deck'],
+  'Costas':['Puxada frente','Puxada supinada','Remada baixa','Remada curvada','Remada unilateral (serrote)','Barra fixa','Pulldown com corda','Levantamento terra'],
+  'Ombros':['Desenvolvimento com halteres','Desenvolvimento máquina','Elevação lateral','Elevação frontal','Crucifixo invertido','Encolhimento'],
+  'Bíceps':['Rosca direta','Rosca alternada','Rosca martelo','Rosca Scott','Rosca concentrada'],
+  'Tríceps':['Tríceps corda','Tríceps pulley barra','Tríceps francês','Tríceps testa','Mergulho no banco'],
+  'Pernas':['Agachamento livre','Agachamento no Smith','Leg press 45°','Hack machine','Cadeira extensora','Afundo','Agachamento búlgaro'],
+  'Posterior de coxa':['Mesa flexora','Cadeira flexora','Stiff com halteres','Stiff com barra','Bom-dia'],
+  'Glúteos':['Elevação pélvica','Cadeira abdutora','Glúteo no cabo','Coice na máquina'],
+  'Panturrilha':['Panturrilha em pé','Panturrilha sentada','Panturrilha no leg press'],
+  'Abdômen':['Prancha','Abdominal supra','Abdominal infra','Abdominal na polia','Prancha lateral'],
+  'Cardio':['Esteira','Bicicleta','Elíptico','Escada','Remo ergômetro']
+};
+
+// Equipe (exemplos). Na versão final vem do Supabase.
+const SBV_ANOS = 2;
+const FUNC = [
+  { ini:'CR', nome:'Carlos R.', cargo:'Professor de musculação', cpf:'***.456.789-**', nasc:'1990-05-12', tel:'(21) 9 0000-0001', email:'carlos@exemplo.com', end:'Centro, [cidade]', emerg:'Ana · (21) 9 0000-0002', cref:'012345-G/RJ', formacao:'Bacharelado', crefOk:true, sbv:'2025-03-10', status:'ativo' },
+  { ini:'PL', nome:'Patrícia L.', cargo:'Professora de aulas coletivas', cpf:'***.321.654-**', nasc:'1994-09-03', tel:'(21) 9 0000-0003', email:'patricia@exemplo.com', end:'Centro, [cidade]', emerg:'Marcos · (21) 9 0000-0004', cref:'023456-G/RJ', formacao:'Licenciatura e bacharelado', crefOk:true, sbv:'2025-01-20', status:'ativo' },
+  { ini:'MT', nome:'Marcos T.', cargo:'Professor de musculação', cpf:'***.987.123-**', nasc:'1988-12-21', tel:'(21) 9 0000-0005', email:'marcos@exemplo.com', end:'[bairro], [cidade]', emerg:'Rita · (21) 9 0000-0006', cref:'034567-G/RJ', formacao:'Bacharelado', crefOk:true, sbv:'2024-11-05', status:'ativo' },
+  { ini:'JS', nome:'Juliana S.', cargo:'Professora (cadastro novo)', cpf:'***.111.222-**', nasc:'1999-02-14', tel:'(21) 9 0000-0007', email:'juliana@exemplo.com', end:'[bairro], [cidade]', emerg:'Paulo · (21) 9 0000-0008', cref:'045678-G/RJ', formacao:'Bacharelado', crefOk:false, sbv:'2026-08-30', status:'pendente' }
 ];
 
 const ALUNOS = [
-  { ini:'CM', nome:'Camila M.', info:'Treino A/B · último treino ontem', tag:'Em dia', alerta:false },
-  { ini:'JP', nome:'João P.', info:'Avaliação vence em 2 dias', tag:'Reavaliar', alerta:true },
-  { ini:'LS', nome:'Luana S.', info:'Treino com 8 semanas', tag:'Trocar treino', alerta:true },
-  { ini:'RF', nome:'Rafael F.', info:'Treino A/B/C · hoje', tag:'Em dia', alerta:false },
-  { ini:'DA', nome:'Denise A.', info:'Sem treinar há 9 dias', tag:'Chamar', alerta:true }
+  { ini:'CM', nasc:'1996-12-19', sexo:'F', nome:'Camila M.', info:'Treino A/B · último treino ontem', tag:'Em dia', alerta:false },
+  { ini:'JP', nasc:'1988-03-22', sexo:'M', nome:'João P.', info:'Avaliação vence em 2 dias', tag:'Reavaliar', alerta:true },
+  { ini:'LS', nasc:'2001-01-02', sexo:'F', nome:'Luana S.', info:'Treino com 8 semanas', tag:'Trocar treino', alerta:true },
+  { ini:'RF', nasc:'1993-12-16', sexo:'M', nome:'Rafael F.', info:'Treino A/B/C · hoje', tag:'Em dia', alerta:false },
+  { ini:'DA', nasc:'1979-12-28', sexo:'F', nome:'Denise A.', info:'Sem treinar há 9 dias', tag:'Chamar', alerta:true }
 ];
 
-let fichaEx = [
-  ['Supino reto','4 × 10 · 40 kg · 90s'],['Supino inclinado halteres','3 × 12 · 2 × 14 kg · 60s'],
-  ['Crucifixo máquina','3 × 12 · 35 kg · 60s'],['Tríceps corda','3 × 12 · 20 kg · 60s'],['Tríceps francês','3 × 10 · 10 kg · 60s']
-];
 const CAMPOS_AV = [
   ['Sinais vitais', [['pas','PA sistólica (mmHg)','124'],['pad','PA diastólica (mmHg)','82'],['fc','FC repouso (bpm)','68']]],
   ['Medidas', [['peso','Peso (kg)','78,4'],['alt','Altura (cm)','176'],['cint','Cintura (cm)','86'],['quad','Quadril (cm)','98'],['braco','Braço contraído (cm)','35'],['pant','Panturrilha (cm)','38']]],
@@ -361,10 +553,16 @@ function ir(id){
   if(id==='sair') return sair();
   document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('ativa', s.id===id));
   const aluno=['inicio','aulas','treino','avaliacao'].includes(id) && estado.perfil==='aluno';
-  const prof=['professor','ficha','aulas'].includes(id) && estado.perfil==='prof';
-  $('#nav-aluno').hidden=!aluno; $('#nav-prof').hidden=!prof;
+  const prof=['professor','ficha','aulas','perfil'].includes(id) && estado.perfil==='prof';
+  const gest=['gestor','func','aulas'].includes(id) && estado.perfil==='gestor';
+  $('#nav-aluno').hidden=!aluno; $('#nav-prof').hidden=!prof; $('#nav-gestor').hidden=!gest;
+  desenhaExtras();
+  if(id==='gestor') desenhaGestor();
+  if(id==='perfil') desenhaPerfil();
+  if(id==='treino') desenhaTreino();
+  if(id==='avaliacao') desenhaAvaliacaoAluno();
   document.querySelectorAll('nav.abas button').forEach(b=>b.classList.toggle('on', b.dataset.ir===id));
-  if(id!=='treino' && crono.modo==='desc' && !crono.rodando) fechaTimer();
+  if(!['treino','inicio'].includes(id) && !crono.rodando) fechaTimer();
   window.scrollTo(0,0);
   if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
 }
@@ -374,18 +572,26 @@ document.querySelectorAll('nav.abas button').forEach(b=>b.onclick=()=>ir(b.datas
 // ===== Login e cadastro =====
 function seletor(el, cb){ el.querySelectorAll('button').forEach(b=>b.onclick=(e)=>{ e.preventDefault(); el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); cb(b.dataset.p); }); }
 seletor($('[data-perfil=login]'), (p)=>{
-  estado.perfil=p; const a=p==='aluno';
-  $('#login-dica').textContent = a ? 'Veja seu treino, suas avaliações e reserve aulas.' : 'Acesse seus alunos, monte treinos e registre avaliações.';
-  $('#login-rotulo').textContent = a ? 'CPF ou e-mail' : 'E-mail do professor';
-  $('#login-botao').textContent = a ? 'Entrar na área do aluno' : 'Entrar na área do professor';
+  estado.perfil=p;
+  const T = { aluno:['Veja seu treino, suas avaliações e reserve aulas.','CPF ou e-mail','Entrar na área do aluno'],
+              prof:['Acesse seus alunos, monte treinos e registre avaliações.','E-mail do professor','Entrar na área do professor'],
+              gestor:['Controle da equipe: cadastros, CREF e certificados de SBV.','E-mail da gestão','Entrar na gestão'] }[p];
+  $('#login-dica').textContent=T[0]; $('#login-rotulo').textContent=T[1]; $('#login-botao').textContent=T[2];
 });
 seletor($('[data-perfil=cad]'), (p)=>{
   estado.perfilCad=p; const a=p==='aluno';
-  $('#campo-codigo').hidden=a;
-  $('#cad-dica').textContent = a ? 'Depois de criar a conta, a recepção confirma sua matrícula e seu professor libera o treino.' : 'O código é passado pela academia. Assim só professores da casa acessam os dados dos alunos.';
+  $('#campos-prof').hidden=a;
+  $('#cad-dica').textContent = a ? 'Depois de criar a conta, a recepção confirma sua matrícula e seu professor libera o treino.' : 'Seu acesso fica pendente até o gestor conferir o CREF e o certificado de SBV.';
 });
-$('#form-login').onsubmit=(e)=>{ e.preventDefault(); ir(estado.perfil==='aluno'?'inicio':'professor'); };
-$('#form-cad').onsubmit=(e)=>{ e.preventDefault(); estado.perfil=estado.perfilCad; toast('Conta criada! (demonstração)'); ir(estado.perfil==='aluno'?'inicio':'professor'); };
+$('#form-login').onsubmit=(e)=>{ e.preventDefault(); ir({aluno:'inicio',prof:'professor',gestor:'gestor'}[estado.perfil]); };
+$('#form-cad').onsubmit=(e)=>{
+  e.preventDefault();
+  if(estado.perfilCad==='aluno'){ estado.perfil='aluno'; toast('Conta criada! (demonstração)'); return ir('inicio'); }
+  const ins=$('#form-cad').querySelectorAll('input'); const nome=(ins[0].value||'Novo professor').trim();
+  const arq=$('#cad-sbv-arq').files[0];
+  FUNC.unshift({ ini:nome.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase(), nome, cargo:'Professor (cadastro novo)', cpf:ins[3].value||'—', nasc:ins[4].value, tel:ins[2].value||'—', email:ins[1].value||'—', end:ins[5].value||'—', emerg:ins[6].value||'—', cref:($('#cad-cref').value||'—')+'/RJ', formacao:'—', crefOk:false, sbv:$('#cad-sbv-data').value||'', arquivo: arq?{url:URL.createObjectURL(arq), tipo:arq.type, nome:arq.name}:null, status:'pendente' });
+  ir('pendente');
+};
 
 // ===== Início =====
 function desenhaSemana(){
@@ -429,41 +635,403 @@ function desenhaAulas(){
 }
 
 // ===== Treino =====
+const DIVS = () => treinosDe('CM');
 function desenhaTreino(){
-  const feitos=EXERCICIOS.filter(e=>estado.feitos[e.id]).length;
-  $('#prog-txt').textContent = feitos+' de '+EXERCICIOS.length;
-  $('#barra').style.gridTemplateColumns='repeat('+EXERCICIOS.length+',1fr)';
-  $('#barra').innerHTML = EXERCICIOS.map(e=>`<span class="${estado.feitos[e.id]?'on':''}"></span>`).join('');
-  $('#lista-ex').innerHTML = EXERCICIOS.map(e=>`<div class="ex-linha"><button class="ex ${estado.feitos[e.id]?'feito':''}" data-id="${e.id}" aria-pressed="${!!estado.feitos[e.id]}"><span class="check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${e.nome}</span><span class="peq">${e.series} · ${e.carga}</span></span></button><button class="desc" data-s="${parseInt(e.desc)}" data-n="${e.nome}" aria-label="Contar descanso de ${e.desc}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>${e.desc}</button></div>`).join('');
-  $('#lista-ex').querySelectorAll('.ex').forEach(b=>b.onclick=()=>{ estado.feitos[b.dataset.id]=!estado.feitos[b.dataset.id]; desenhaTreino(); });
+  const ds = DIVS(); if(!ds[estado.divAluno]) estado.divAluno = Object.keys(ds)[0];
+  const d = ds[estado.divAluno], L = d.ex, k = (i) => estado.divAluno+'-'+i;
+  $('#treino-tit').textContent = 'Treino ' + estado.divAluno + (d.nome ? ' · ' + d.nome : '');
+  $('#div-aluno').innerHTML = Object.keys(ds).map(x=>`<button class="${x===estado.divAluno?'on':''}" data-d="${x}">Treino ${x}</button>`).join('');
+  $('#div-aluno').querySelectorAll('button').forEach(b=>b.onclick=()=>{ estado.divAluno=b.dataset.d; desenhaTreino(); });
+  const feitos = L.filter((e,i)=>estado.feitos[k(i)]).length;
+  $('#prog-txt').textContent = feitos+' de '+L.length;
+  $('#barra').style.gridTemplateColumns='repeat('+Math.max(L.length,1)+',1fr)';
+  $('#barra').innerHTML = L.map((e,i)=>`<span class="${estado.feitos[k(i)]?'on':''}"></span>`).join('');
+  const pseRow=(i)=>estado.feitos[k(i)]?`<div class="pse" role="group" aria-label="PSE do exercício"><span>PSE</span>${OMNI_COR.map((c,v)=>`<button style="background:${c}" class="${(estado.pse||{})[k(i)]===v?'on':''}" data-i="${i}" data-v="${v}" aria-label="PSE ${v}: ${omniTxt(v)}">${v}</button>`).join('')}</div>`:'';
+  $('#lista-ex').innerHTML = (d.obs?`<div class="card" style="padding:12px 14px"><span class="peq">Recado do professor</span><span>${esc(d.obs)}</span></div>`:'') + (L.map((e,i)=>`<div class="ex-bloco"><div class="ex-linha"><button class="ex ${estado.feitos[k(i)]?'feito':''}" data-i="${i}" aria-pressed="${!!estado.feitos[k(i)]}"><span class="check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(e.nome)}</span><span class="peq">${e.s} × ${esc(e.r)} · ${esc(e.carga)}</span></span></button><button class="desc" data-s="${e.d}" data-n="${esc(e.nome)}" aria-label="Contar descanso de ${e.d} segundos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>${e.d}s</button></div>${pseRow(i)}</div>`).join('') || '<span class="peq">Seu professor ainda não montou este treino.</span>');
+  $('#lista-ex').querySelectorAll('.ex').forEach(b=>b.onclick=()=>{ const kk=k(b.dataset.i); estado.feitos[kk]=!estado.feitos[kk]; desenhaTreino(); });
   $('#lista-ex').querySelectorAll('.desc').forEach(b=>b.onclick=()=>descanso(+b.dataset.s, b.dataset.n));
+  $('#lista-ex').querySelectorAll('.pse button').forEach(b=>b.onclick=()=>{ (estado.pse ||= {})[k(b.dataset.i)]=+b.dataset.v; toast('PSE '+b.dataset.v+': '+omniTxt(+b.dataset.v).toLowerCase()); desenhaTreino(); });
 }
 function finalizar(){ abrirOmni(); }
 
 // ===== Professor =====
 function desenhaAlunos(){
   const q=($('#busca').value||'').toLowerCase();
-  $('#lista-alunos').innerHTML = ALUNOS.filter(a=>a.nome.toLowerCase().includes(q)).map((a,i)=>`<button class="aluno" data-i="${ALUNOS.indexOf(a)}"><span class="avatar">${a.ini}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${a.nome}</span><span class="peq">${a.info}</span></span><span class="pill ${a.alerta?'alerta':'emdia'}">${a.tag}</span></button>`).join('') || '<span class="peq">Nenhum aluno encontrado.</span>';
+  $('#lista-alunos').innerHTML = ALUNOS.filter(a=>a.nome.toLowerCase().includes(q)).map((a,i)=>`<button class="aluno" data-i="${ALUNOS.indexOf(a)}"><span class="avatar">${a.ini}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${a.nome}${(estado.anamnese[a.ini]||{}).doencas?' <span class="pill cron">Doença crônica</span>':''}</span><span class="peq">${a.info}</span></span><span class="pill ${a.alerta?'alerta':'emdia'}">${a.tag}</span></button>`).join('') || '<span class="peq">Nenhum aluno encontrado.</span>';
   $('#lista-alunos').querySelectorAll('.aluno').forEach(b=>b.onclick=()=>abrirFicha(ALUNOS[b.dataset.i]));
 }
 $('#busca').oninput=desenhaAlunos;
 function abrirFicha(a){
   $('#ficha-ini').textContent=a.ini; $('#ficha-nome').textContent=a.nome;
   $('#ficha-omni').textContent = 'Esforço no último treino (OMNI): ' + (a.nome.startsWith('Camila') && estado.omni!=null ? estado.omni + ' · ' + omniTxt(estado.omni).toLowerCase() : '7 · ' + omniTxt(7).toLowerCase());
-  desenhaFicha(); ir('ficha');
+  estado.alunoFicha=a.ini; estado.divProf='A'; estado.abaFicha='t'; desenhaFicha(); desenhaFichaTopo(); mostraAbaFicha(); ir('ficha');
 }
 function desenhaFicha(){
-  $('#ficha-ex').innerHTML = fichaEx.map(([n,d])=>`<div class="card" style="flex-direction:row;align-items:center;padding:11px 14px"><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(n)}</span><span class="peq">${esc(d)}</span></span><button class="icone" aria-label="Editar ${esc(n)}" style="border-radius:12px;background:#2A3038" onclick="toast('Na versão final, abre a edição de séries, carga e descanso.')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`).join('');
+  const ds = treinosDe(estado.alunoFicha); if(!ds[estado.divProf]) estado.divProf='A';
+  const d = ds[estado.divProf];
+  $('#div-info').textContent = Object.keys(ds).length + ' treino(s)';
+  $('#div-prof').innerHTML = Object.keys(ds).map(x=>`<button class="${x===estado.divProf?'on':''}" data-d="${x}">Treino ${x}</button>`).join('') + (Object.keys(ds).length<6?'<button data-d="+" aria-label="Novo treino">+ Novo</button>':'');
+  $('#div-prof').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.d==='+'){ const n='ABCDEF'[Object.keys(ds).length]; ds[n]={nome:'',obs:'',ex:[]}; estado.divProf=n; }
+    else estado.divProf=b.dataset.d;
+    desenhaFicha();
+  });
+  $('#div-nome').value = d.nome; $('#div-nome').oninput = (e)=>{ d.nome=e.target.value; };
+  $('#div-obs').value = d.obs||''; $('#div-obs').oninput = (e)=>{ d.obs=e.target.value; };
+  $('#ficha-ex').innerHTML = d.ex.map((e,i)=>`<div class="mexe" data-i="${i}">
+      <div class="entre"><div style="min-width:0"><b>${i+1}. ${esc(e.nome)}</b><div class="peq">${esc(e.grupo)}</div></div>
+        <div class="linha" style="gap:4px"><button class="mini" data-a="up" aria-label="Subir">↑</button><button class="mini" data-a="down" aria-label="Descer">↓</button><button class="mini" data-a="del" aria-label="Remover ${esc(e.nome)}">✕</button></div></div>
+      <div class="cps"><label>Séries<input data-f="s" value="${e.s}" inputmode="numeric"></label><label>Repetições<input data-f="r" value="${esc(e.r)}"></label><label>Carga<input data-f="carga" value="${esc(e.carga)}"></label><label>Descanso (s)<input data-f="d" value="${e.d}" inputmode="numeric"></label></div>
+    </div>`).join('') || '<span class="peq">Nenhum exercício ainda. Adicione pela biblioteca.</span>';
+  $('#ficha-ex').querySelectorAll('.mexe').forEach(card=>{
+    const i=+card.dataset.i;
+    card.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{ const f=inp.dataset.f; d.ex[i][f] = (f==='s'||f==='d') ? (parseInt(inp.value)||0) : inp.value; });
+    card.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const a=b.dataset.a;
+      if(a==='del') d.ex.splice(i,1);
+      if(a==='up' && i>0) [d.ex[i-1],d.ex[i]]=[d.ex[i],d.ex[i-1]];
+      if(a==='down' && i<d.ex.length-1) [d.ex[i+1],d.ex[i]]=[d.ex[i],d.ex[i+1]];
+      desenhaFicha();
+    });
+  });
 }
-function addEx(){ const n=prompt('Nome do exercício:'); if(n){ fichaEx.push([n,'3 × 12 · carga a definir · 60s']); desenhaFicha(); } }
-$('#ficha-abas').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-  $('#ficha-abas').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
-  $('#aba-t').hidden=b.dataset.aba!=='t'; $('#aba-a').hidden=b.dataset.aba!=='a';
-  $('#aba-t').style.display=b.dataset.aba==='t'?'flex':'none'; $('#aba-a').style.display=b.dataset.aba==='a'?'flex':'none';
-});
-$('#aba-a').style.display='none';
-$('#aba-a').onsubmit=(e)=>{ e.preventDefault(); toast('Avaliação salva e liberada para o aluno.'); };
+function enviarTreino(){
+  const ds=treinosDe(estado.alunoFicha), vazio=Object.values(ds).some(x=>!x.ex.length);
+  if(vazio) return toast('Tem treino sem exercício. Adicione ou apague antes de enviar.');
+  toast('Treino enviado! O aluno já vê no app.');
+}
+function abrirBiblioteca(){
+  const grupos=['Todos',...Object.keys(BIBLIOTECA)];
+  $('#lib-grupos').innerHTML = grupos.map(g=>`<button class="${g===estado.libGrupo?'on':''}" data-g="${g}">${g}</button>`).join('');
+  $('#lib-grupos').querySelectorAll('button').forEach(b=>b.onclick=()=>{ estado.libGrupo=b.dataset.g; abrirBiblioteca(); });
+  $('#lib-busca').oninput=desenhaLib; desenhaLib();
+  $('#modal-lib').classList.add('on');
+}
+function desenhaLib(){
+  const q=($('#lib-busca').value||'').toLowerCase(), d=treinosDe(estado.alunoFicha)[estado.divProf];
+  const itens=[]; Object.entries(BIBLIOTECA).forEach(([g,l])=>{ if(estado.libGrupo==='Todos'||estado.libGrupo===g) l.forEach(n=>{ if(n.toLowerCase().includes(q)) itens.push([g,n]); }); });
+  $('#lib-lista').innerHTML = itens.map(([g,n])=>{ const ja=d.ex.some(e=>e.nome===n);
+    return `<div class="lib-item"><div style="flex:1;min-width:0"><div style="font-weight:600">${n}</div><div class="peq">${g}</div></div><button class="res ${ja?'ok':''}" data-n="${n}" data-g="${g}" style="min-width:96px">${ja?'Adicionado':'Adicionar'}</button></div>`; }).join('') || '<span class="peq">Nada encontrado.</span>';
+  $('#lib-lista').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const cardio=b.dataset.g==='Cardio';
+    d.ex.push(ex(b.dataset.n, b.dataset.g, cardio?1:3, cardio?'20 min':'12', cardio?'leve':'a definir', cardio?0:60));
+    desenhaLib(); desenhaFicha();
+  });
+}
+estado.abaFicha='t';
+function desenhaFichaTopo(){
+  const ini=estado.alunoFicha;
+  $('#ficha-agenda').innerHTML = agendaHTML(ini); $('#ficha-atencao').innerHTML = atencaoHTML(ini);
+}
+function mostraAbaFicha(){
+  const ini=estado.alunoFicha;
+  abas($('#ficha-abas'), [['t','Treino'],['s','Sessão'],['a','Avaliação'],['n','Anamnese'],['e','Evolução'],['f','Fotos']], estado.abaFicha, (k)=>{ estado.abaFicha=k; mostraAbaFicha(); });
+  document.querySelectorAll('#ficha .aba').forEach(x=>x.hidden = x.id!=='aba-'+estado.abaFicha);
+  if(estado.abaFicha==='s') desenhaSessao();
+  if(estado.abaFicha==='n') renderAnamnese($('#aba-n'), ini, false);
+  if(estado.abaFicha==='e') renderEvol($('#aba-e'), ini);
+  if(estado.abaFicha==='f') renderFotos($('#aba-f'), ini);
+}
+function lerSessao(){ const v={}; document.querySelectorAll('#aba-s input[data-v]').forEach(i=>v[i.dataset.v]=parseInt(i.value)||0); return v; }
+function desenhaSessao(){
+  const an=estado.anamnese[estado.alunoFicha];
+  $('#sessao-cronica').innerHTML = an&&an.doencas ? `<div class="banner ruim"><b>Aluno com doença crônica: ${esc(an.doencas)}</b><span>Aferição obrigatória antes do treino.${an.meds?' Medicação: '+esc(an.meds)+'.':''}</span></div>` : '';
+  document.querySelectorAll('#aba-s input[data-v]').forEach(i=>i.oninput=alertaSessaoAoVivo);
+  alertaSessaoAoVivo();
+  const H=estado.sessoes[estado.alunoFicha]||[];
+  $('#sessao-hist').innerHTML = H.length ? `<table><thead><tr><th>Data</th><th>PA</th><th>FC</th><th>HGT</th><th></th></tr></thead><tbody>${H.slice(0,6).map(x=>{ const n=nivelMax(alertasSessao(x, ehDiab(estado.alunoFicha))); return `<tr><td>${new Date(x.data).toLocaleDateString('pt-BR').slice(0,5)}</td><td>${x.pas}/${x.pad}</td><td>${x.fc}</td><td>${x.hgt||'—'}</td><td><span class="st ${n}">${n==='ok'?'OK':n==='aviso'?'Atenção':'Alerta'}</span></td></tr>`; }).join('')}</tbody></table>` : '<span class="peq">Nenhuma aferição registrada.</span>';
+}
+function alertaSessaoAoVivo(){
+  const v=lerSessao(); if(!v.pas && !v.fc && !v.hgt){ $('#sessao-alerta').innerHTML=''; return; }
+  const L=alertasSessao(v, ehDiab(estado.alunoFicha)), n=nivelMax(L);
+  $('#sessao-alerta').innerHTML = `<div class="banner ${n}" role="alert"><b>${n==='ruim'?'⚠ Não iniciar o treino agora':n==='aviso'?'Atenção antes de treinar':'Tudo certo para treinar'}</b>${L.map(x=>`<span>• ${x[1]}</span>`).join('') || '<span>Valores dentro do esperado.</span>'}</div>`;
+}
+function salvaSessao(){
+  const v=lerSessao(); if(!v.pas || !v.pad || !v.fc) return toast('Preencha pelo menos PA e FC.');
+  v.data=new Date().toISOString().slice(0,16);
+  (estado.sessoes[estado.alunoFicha] ||= []).unshift(v);
+  document.querySelectorAll('#aba-s input[data-v]').forEach(i=>i.value='');
+  toast('Aferição registrada.'); desenhaSessao(); desenhaFichaTopo();
+}
+$('#aba-a').onsubmit=(e)=>{
+  e.preventDefault();
+  const m={}; $('#campos-av').querySelectorAll('input').forEach(i=>m[i.dataset.c]=num(i.value));
+  (AV[estado.alunoFicha] ||= []).push({ data:new Date().toISOString().slice(0,10), peso:m.peso, alt:m.alt, gord:null, cint:m.cint, quad:m.quad, pas:m.pas, pad:m.pad, fc:m.fc });
+  toast('Avaliação salva e liberada para o aluno.'); desenhaFichaTopo();
+};
 
+
+
+// ===== Avaliações, anamnese, sessões, fotos, agenda (exemplos) =====
+const AV = {
+  CM: [ { data:'2026-08-04', peso:67.4, alt:165, gord:30.4, cint:81, quad:103, pas:128, pad:84, fc:80 },
+        { data:'2026-10-03', peso:66.0, alt:165, gord:28.6, cint:78, quad:101, pas:124, pad:80, fc:76 },
+        { data:'2026-12-02', peso:64.2, alt:165, gord:26.5, cint:75, quad:99, pas:118, pad:76, fc:72 } ],
+  JP: [ { data:'2026-06-16', peso:82.3, alt:176, gord:21.0, cint:90, quad:99, pas:138, pad:88, fc:74 },
+        { data:'2026-10-14', peso:80.1, alt:176, gord:19.2, cint:88, quad:98, pas:132, pad:86, fc:70 } ]
+};
+const PARQ = [
+  'Algum médico já disse que você possui algum problema de coração e que só deveria fazer atividade física supervisionada por profissionais de saúde?',
+  'Você sente dor no peito quando pratica atividade física?',
+  'No último mês, você sentiu dor no peito quando praticou atividade física?',
+  'Você perde o equilíbrio por causa de tontura ou já perdeu a consciência?',
+  'Você tem algum problema nos ossos ou articulações que poderia piorar com a atividade física?',
+  'Você toma atualmente algum remédio para pressão arterial ou para o coração?',
+  'Você sabe de alguma outra razão pela qual não deveria fazer atividade física?'
+];
+estado.anamnese = {
+  CM: { parq:[0,0,0,0,1,0,0], meds:'', doencas:'', lesoes:'Dor no joelho direito ao agachar fundo', alergias:'', termo:true, data:'2026-08-04' },
+  JP: { parq:[0,0,0,0,0,1,0], meds:'Remédio para pressão (uso diário)', doencas:'Hipertensão', lesoes:'', alergias:'Dipirona', termo:true, data:'2026-06-16' },
+  DA: { parq:[0,0,0,0,0,0,0], meds:'Remédio para diabetes (uso diário)', doencas:'Diabetes tipo 2', lesoes:'', alergias:'', termo:true, data:'2026-09-10' }
+};
+estado.sessoes = {
+  JP: [ { data:'2026-12-14T18:05', pas:148, pad:94, fc:84, hgt:112 }, { data:'2026-12-11T18:10', pas:136, pad:86, fc:78, hgt:98 } ],
+  CM: [ { data:'2026-12-15T19:00', pas:116, pad:74, fc:70, hgt:94 } ]
+};
+estado.agenda = { CM:{ data:'2027-02-02', hora:'18:00' }, JP:{ data:'2026-12-18', hora:'07:00' } };
+function silhueta(pos, larg){ // desenho simples para as fotos de exemplo
+  const w = 30*larg, c = pos==='lado' ? `<ellipse cx="60" cy="95" rx="${w*0.7}" ry="45"/>` : `<rect x="${60-w}" y="52" width="${w*2}" height="90" rx="${w*0.8}"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160"><rect width="120" height="160" fill="#2A3038"/><g fill="#4A525C"><circle cx="60" cy="32" r="16"/>${c}<rect x="${60-w*0.75}" y="135" width="${w*0.6}" height="25"/><rect x="${60+w*0.15}" y="135" width="${w*0.6}" height="25"/></g><text x="60" y="154" font-size="9" fill="#A3ABB3" text-anchor="middle" font-family="sans-serif">exemplo</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+estado.fotos = { CM: [ { data:'2026-08-04', frente:silhueta('frente',1.0), lado:silhueta('lado',1.0), costas:silhueta('costas',1.0) },
+                       { data:'2026-12-02', frente:silhueta('frente',0.86), lado:silhueta('lado',0.84), costas:silhueta('costas',0.86) } ] };
+const alunoDe = (ini) => ALUNOS.find(a=>a.ini===ini) || { ini, sexo:'F', nome:ini };
+
+// ----- Alertas de segurança da sessão -----
+function alertasSessao(v, diab){
+  const L=[];
+  if(v.pas>=180 || v.pad>=110) L.push(['ruim',`PA ${v.pas}/${v.pad}: muito alta. Não iniciar o treino. Repouso, nova aferição em 5–10 min e orientar a procurar o médico.`]);
+  else if(v.pas>=160 || v.pad>=100) L.push(['aviso',`PA ${v.pas}/${v.pad}: alta. Repouso e nova aferição em 5–10 min; se continuar, só treino leve, sem cargas altas nem apneia.`]);
+  else if((v.pas && v.pas<90) || (v.pad && v.pad<60)) L.push(['aviso',`PA ${v.pas}/${v.pad}: baixa. Perguntar se há tontura; hidratar e evitar mudanças bruscas de posição.`]);
+  if(v.fc>=120) L.push(['ruim',`FC de repouso ${v.fc} bpm: muito alta. Não iniciar o treino; repouso e nova aferição.`]);
+  else if(v.fc>=100) L.push(['aviso',`FC de repouso ${v.fc} bpm: elevada. Repouso de 5 min e nova aferição antes de treinar.`]);
+  else if(v.fc && v.fc<50) L.push(['aviso',`FC de repouso ${v.fc} bpm: baixa. Normal em quem é bem treinado; se houver tontura ou cansaço, não treinar.`]);
+  if(v.hgt && v.hgt<70) L.push(['ruim',`HGT ${v.hgt} mg/dL: hipoglicemia. Não treinar. Oferecer 15 g de carboidrato de ação rápida e medir de novo em 15 min.`]);
+  else if(diab && v.hgt && v.hgt<100) L.push(['aviso',`HGT ${v.hgt} mg/dL: baixo para começar (aluno diabético). Oferecer um lanche com carboidrato antes do treino.`]);
+  else if(v.hgt>=300) L.push(['ruim',`HGT ${v.hgt} mg/dL: muito alto. Adiar o treino e orientar a procurar o médico.`]);
+  else if(v.hgt>250) L.push(['aviso',`HGT ${v.hgt} mg/dL: alto. Cautela e hidratação${diab?'; se for diabético tipo 1, checar cetonas antes de treinar':''}. Se não tem diagnóstico de diabetes, orientar a procurar o médico.`]);
+  return L;
+}
+const ehDiab = (ini) => /diabet/i.test(((estado.anamnese||{})[ini]||{}).doencas||'');
+const nivelMax = (L) => L.some(x=>x[0]==='ruim') ? 'ruim' : L.length ? 'aviso' : 'ok';
+
+// ----- O que merece mais atenção -----
+function atencao(ini){
+  const a=alunoDe(ini), L=[], an=estado.anamnese[ini], av=(AV[ini]||[]).slice(-1)[0], ses=(estado.sessoes[ini]||[])[0], ag=estado.agenda[ini];
+  if(!an) L.push(['aviso','Anamnese não preenchida','Peça para o aluno responder o PAR-Q antes de aumentar a intensidade.']);
+  else {
+    const sims=an.parq.map((v,i)=>v?i+1:0).filter(Boolean);
+    if(sims.length) L.push(['ruim',`PAR-Q com ${sims.length} resposta(s) SIM (pergunta ${sims.join(', ')})`,'Recomenda-se liberação médica antes de treinos intensos.' + (an.lesoes?' Relato: '+an.lesoes+'.':'')]);
+    if(an.doencas) L.push(['ruim','Doença crônica: '+an.doencas,'Aferir PA'+(/diabet/i.test(an.doencas)?' e HGT':'')+' antes de cada treino e seguir a liberação médica.' + (an.meds?' Medicação: '+an.meds+'.':'')]);
+    else if(an.meds) L.push(['aviso','Usa medicação',an.meds]);
+    if(an.alergias) L.push(['aviso','Alergia informada',an.alergias]);
+  }
+  if(ses){ const al=alertasSessao(ses, ehDiab(ini)); if(al.length) L.push([nivelMax(al),'Última aferição ('+new Date(ses.data).toLocaleDateString('pt-BR')+')',al.map(x=>x[1]).join(' ')]); }
+  if(av){
+    const pc=paClasse(av.pas,av.pad); if(/Hipertensão/.test(pc)) L.push(['ruim','Pressão na avaliação: '+pc,`${av.pas}/${av.pad} mmHg`]); else if(/Pré/.test(pc)) L.push(['aviso','Pressão na avaliação: '+pc,`${av.pas}/${av.pad} mmHg`]);
+    const imc=av.peso/(av.alt/100)**2; if(imc>=30) L.push(['ruim','IMC '+fmt(imc)+': '+imcClasse(imc),'']); else if(imc>=25) L.push(['aviso','IMC '+fmt(imc)+': '+imcClasse(imc),'']);
+    const [c1,c2]=a.sexo==='M'?[94,102]:[80,88];
+    if(av.cint>=c2) L.push(['ruim',`Cintura ${av.cint} cm`,'Risco cardiometabólico muito aumentado.']); else if(av.cint>=c1) L.push(['aviso',`Cintura ${av.cint} cm`,'Risco cardiometabólico aumentado.']);
+  }
+  if(ag){ const d=Math.round((new Date(ag.data+'T12:00')-new Date())/864e5); if(d<0) L.push(['ruim','Reavaliação atrasada','Era em '+dt(ag.data)+'.']); else if(d<=7) L.push(['aviso','Reavaliação em '+d+' dia(s)',dt(ag.data)+' às '+ag.hora]); }
+  else if(av) L.push(['aviso','Sem reavaliação marcada','']);
+  const ord={ruim:0,aviso:1,ok:2}; L.sort((x,y)=>ord[x[0]]-ord[y[0]]);
+  return L.length ? L : [['ok','Nada fora do esperado','Siga o plano e reavalie na data marcada.']];
+}
+const atencaoHTML = (ini) => atencao(ini).map(([n,t,x])=>`<div class="atn ${n}"><i aria-hidden="true"></i><div><b>${esc(t)}</b>${x?`<span>${esc(x)}</span>`:''}</div></div>`).join('');
+
+// ----- Evolução -----
+const METRICAS=[['peso','Peso','kg'],['gord','% gordura','%'],['cint','Cintura','cm'],['pas','PA sistólica','mmHg'],['fc','FC repouso','bpm']];
+function grafico(pts, unid){
+  pts=pts.filter(p=>p.v!=null && isFinite(p.v));
+  if(pts.length<2) return '<span class="peq">É preciso ter pelo menos duas avaliações para ver a evolução.</span>';
+  const W=320,H=170,px=34,py=26, vs=pts.map(p=>p.v), mn=Math.min(...vs), mx=Math.max(...vs), r=(mx-mn)||1;
+  const X=(i)=>px+i*(W-2*px)/(pts.length-1), Y=(v)=>H-py-(v-mn)/r*(H-2*py);
+  const d=pts.map((p,i)=>`${X(i)},${Y(p.v)}`).join(' ');
+  const delta=pts[pts.length-1].v-pts[0].v;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gráfico de evolução: de ${fmt(pts[0].v)} para ${fmt(pts[pts.length-1].v)} ${unid}">
+    <line x1="${px}" x2="${W-px}" y1="${H-py+6}" y2="${H-py+6}" stroke="#2E353D"/>
+    <polyline points="${d}" fill="none" stroke="#FF5A4F" stroke-width="2.5"/>
+    ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="#DC2328" stroke="#fff" stroke-width="1.5"/><text x="${X(i)}" y="${Y(p.v)-10}" fill="#F2F4F5" font-size="11" text-anchor="middle" font-weight="600">${fmt(p.v)}</text><text x="${X(i)}" y="${H-4}" fill="#A3ABB3" font-size="10" text-anchor="middle">${dt(p.d).slice(0,5)}</text>`).join('')}
+  </svg><span style="font-weight:600">${delta<0?'↓':delta>0?'↑':'='} ${fmt(Math.abs(delta))} ${unid} desde ${dt(pts[0].d)}</span>`;
+}
+function renderEvol(el, ini){
+  const k = el.dataset.m || 'peso', L=AV[ini]||[];
+  el.innerHTML = `<div class="chips">${METRICAS.map(([m,t])=>`<button class="${m===k?'on':''}" data-m="${m}">${t}</button>`).join('')}</div>
+    <div class="card">${grafico(L.map(a=>({d:a.data,v:a[k]})), METRICAS.find(m=>m[0]===k)[2])}</div>
+    <div class="card"><h3>Histórico</h3><table><thead><tr><th>Data</th><th>Peso</th><th>%G</th><th>Cint.</th><th>PA</th></tr></thead><tbody>${L.slice().reverse().map(a=>`<tr><td>${dt(a.data)}</td><td>${fmt(a.peso)}</td><td>${a.gord!=null?fmt(a.gord):'—'}</td><td>${a.cint}</td><td>${a.pas}/${a.pad}</td></tr>`).join('') || '<tr><td colspan="5">Sem avaliações ainda.</td></tr>'}</tbody></table></div>`;
+  el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{ el.dataset.m=b.dataset.m; renderEvol(el, ini); });
+}
+
+// ----- Fotos -----
+function renderFotos(el, ini){
+  const F=estado.fotos[ini]||(estado.fotos[ini]=[]);
+  let ant=el.dataset.a, dep=el.dataset.d; if(F.length){ if(ant==null) ant=0; if(dep==null) dep=F.length-1; }
+  const op=(sel)=>F.map((f,i)=>`<option value="${i}" ${+sel===i?'selected':''}>${dt(f.data)}</option>`).join('');
+  const col=(f,t)=>`<div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:13px">${t} · ${dt(f.data)}</b><div class="fotos">${['frente','lado','costas'].map(p=>`<figure><img src="${f[p]||''}" alt="${p} em ${dt(f.data)}">${p}</figure>`).join('')}</div></div>`;
+  el.innerHTML = `<div class="card"><h3>Comparar fotos</h3>${F.length>=2?`<div class="grade2"><label class="campo">Antes<select id="ft-a">${op(ant)}</select></label><label class="campo">Depois<select id="ft-d">${op(dep)}</select></label></div>${col(F[ant],'Antes')}${col(F[dep],'Depois')}`:F.length?col(F[0],'Fotos'):'<span class="peq">Nenhuma foto ainda.</span>'}</div>
+    <div class="card"><h3>Adicionar fotos de hoje</h3><span class="peq">Mesma roupa, mesmo lugar e mesma luz deixam a comparação mais justa.</span>
+      ${['frente','lado','costas'].map(p=>`<label class="campo">${p[0].toUpperCase()+p.slice(1)}<input type="file" accept="image/*" capture="environment" data-p="${p}"></label>`).join('')}
+      <button class="btn" data-salvar>Salvar fotos</button><span class="peq">As fotos ficam visíveis só para o aluno e os professores dele.</span></div>`;
+  const sa=el.querySelector('#ft-a'), sd=el.querySelector('#ft-d');
+  if(sa){ sa.onchange=()=>{ el.dataset.a=sa.value; renderFotos(el,ini); }; sd.onchange=()=>{ el.dataset.d=sd.value; renderFotos(el,ini); }; }
+  el.querySelector('[data-salvar]').onclick=()=>{
+    const novo={data:new Date().toISOString().slice(0,10)}; let n=0;
+    el.querySelectorAll('input[type=file]').forEach(i=>{ if(i.files[0]){ novo[i.dataset.p]=URL.createObjectURL(i.files[0]); n++; } });
+    if(!n) return toast('Escolha pelo menos uma foto.');
+    F.push(novo); delete el.dataset.a; delete el.dataset.d; renderFotos(el,ini); toast('Fotos salvas!');
+  };
+}
+
+// ----- Anamnese (PAR-Q) -----
+function renderAnamnese(el, ini, editavel){
+  const an = estado.anamnese[ini] || (editavel ? (estado.anamnese[ini]={parq:[null,null,null,null,null,null,null],meds:'',doencas:'',lesoes:'',alergias:'',termo:false,data:null}) : null);
+  if(!an){ el.innerHTML='<div class="card"><span class="peq">O aluno ainda não respondeu a anamnese.</span><button class="btn-linha" onclick="toast(\'Lembrete enviado ao aluno.\')">Lembrar o aluno</button></div>'; return; }
+  const sims=an.parq.filter(v=>v===1).length, resp=an.parq.every(v=>v!==null);
+  el.innerHTML = `<div class="banner ${!resp?'aviso':sims?'ruim':'ok'}"><b>${!resp?'Responda todas as perguntas':sims?`${sims} resposta(s) SIM no PAR-Q`:'PAR-Q sem restrições'}</b><span>${!resp?'São 7 perguntas rápidas sobre sua saúde.':sims?'Recomenda-se conversar com um médico e trazer a liberação antes de treinos mais intensos. Seu professor vai adaptar o treino.':'Você pode começar a atividade física aumentando a intensidade aos poucos.'}</span></div>
+    <h3>PAR-Q · Questionário de prontidão para atividade física</h3>
+    ${PARQ.map((q,i)=>`<div class="parq"><p><b>${i+1}.</b> ${q}</p>${editavel?`<div class="sn" data-q="${i}"><button class="${an.parq[i]===1?'sim':''}" data-v="1">Sim</button><button class="${an.parq[i]===0?'nao':''}" data-v="0">Não</button></div>`:`<b class="${an.parq[i]?'ruim-txt':'ok-txt'}">${an.parq[i]===1?'SIM':an.parq[i]===0?'Não':'Sem resposta'}</b>`}</div>`).join('')}
+    <h3>Saúde</h3>
+    ${[['meds','Medicamentos de uso contínuo'],['doencas','Doenças crônicas (pressão, diabetes, coração…)'],['lesoes','Lesões, cirurgias ou dores'],['alergias','Alergias']].map(([k,t])=>editavel?`<label class="campo">${t}<input data-k="${k}" value="${esc(an[k])}" placeholder="Se não tiver, deixe em branco"></label>`:`<div class="dados"><span>${t}</span><span>${esc(an[k]||'Nada informado')}</span></div>`).join('')}
+    ${editavel?`<label class="linha" style="font-size:14px;line-height:1.4;align-items:flex-start"><input type="checkbox" id="an-termo" ${an.termo?'checked':''} style="width:22px;min-height:22px;margin-top:2px"> Declaro que as informações acima são verdadeiras e que vou avisar a academia se algo mudar.</label><button class="btn" data-salvar>Salvar anamnese</button>`:`<span class="peq">${an.termo?'Termo de veracidade aceito em '+dt(an.data):'Termo de veracidade não aceito'}</span>`}`;
+  if(!editavel) return;
+  el.querySelectorAll('.sn').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{ an.parq[+g.dataset.q]=+b.dataset.v; renderAnamnese(el,ini,true); }));
+  el.querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>{ an[i.dataset.k]=i.value; });
+  el.querySelector('[data-salvar]').onclick=()=>{
+    if(an.parq.some(v=>v===null)) return toast('Responda todas as 7 perguntas.');
+    if(!$('#an-termo').checked) return toast('Marque o termo de veracidade para salvar.');
+    an.termo=true; an.data=new Date().toISOString().slice(0,10); toast('Anamnese salva! Seu professor já pode ver.'); renderAnamnese(el,ini,true);
+  };
+}
+
+// ----- Agenda da avaliação -----
+function agendaHTML(ini){
+  const ag=estado.agenda[ini];
+  return `<div class="card" style="background:#DC2328;color:#fff;flex-direction:row;align-items:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    <div style="flex:1"><b style="display:block">${ag?'Próxima avaliação: '+dt(ag.data)+' às '+ag.hora:'Avaliação ainda não marcada'}</b><span style="font-size:13px">${ag?'Com o Prof. Carlos R. · o treino será ajustado':'Escolha um horário'}</span></div>
+    <button class="mini" style="background:#fff;color:#111418;padding:0 12px;font-weight:700" onclick="abrirAgenda('${ini}')">${ag?'Reagendar':'Marcar'}</button></div>`;
+}
+function abrirAgenda(ini){
+  const dias=[]; const d=new Date(); while(dias.length<10){ d.setDate(d.getDate()+1); if(d.getDay()!==0) dias.push(new Date(d)); }
+  let selD=null, selH=null; const HORAS=['07:00','08:00','09:00','17:00','18:00','19:00'];
+  const W=['dom','seg','ter','qua','qui','sex','sáb'];
+  const draw=()=>{
+    $('#ag-datas').innerHTML=dias.map((x,i)=>`<button class="${selD===i?'on':''}" data-i="${i}">${W[x.getDay()]}<b>${x.getDate()}</b></button>`).join('');
+    $('#ag-horas').innerHTML=HORAS.map(h=>`<button class="${selH===h?'on':''}" data-h="${h}">${h}</button>`).join('');
+    $('#ag-datas').querySelectorAll('button').forEach(b=>b.onclick=()=>{ selD=+b.dataset.i; draw(); });
+    $('#ag-horas').querySelectorAll('button').forEach(b=>b.onclick=()=>{ selH=b.dataset.h; draw(); });
+  };
+  draw();
+  $('#ag-ok').onclick=()=>{
+    if(selD===null||!selH) return toast('Escolha o dia e o horário.');
+    const x=dias[selD]; estado.agenda[ini]={ data:`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`, hora:selH };
+    $('#modal-agenda').classList.remove('on'); toast('Avaliação marcada para '+dt(estado.agenda[ini].data)+' às '+selH+'. O professor foi avisado.');
+    desenhaAvaliacaoAluno(); if($('#ficha').classList.contains('ativa')) desenhaFichaTopo();
+  };
+  $('#modal-agenda').classList.add('on');
+}
+
+// ----- Abas -----
+function abas(el, lista, atual, cb){
+  el.innerHTML = lista.map(([k,t])=>`<button class="${k===atual?'on':''}" data-k="${k}">${t}</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>cb(b.dataset.k));
+}
+
+// ===== Frases e aniversariantes =====
+const FRASES=['Constância vence intensidade. Volte amanhã.','Treino feito é treino que conta. O resto é desculpa.','Seu corpo agradece cada repetição bem feita.','Devagar também é caminho, desde que você não pare.','Hoje mais forte que ontem, amanhã mais forte que hoje.','Disciplina é lembrar o que você quer quando der preguiça.','O resultado vem de quem aparece, mesmo nos dias difíceis.','Cuide do seu corpo: é o único lugar onde você vai morar a vida toda.','Pequenos progressos todos os dias somam grandes mudanças.','Não compare seu começo com o meio de alguém.','Suar hoje é investir no seu amanhã.','Técnica primeiro, carga depois. Assim você vai longe.','Uma hora de treino é só 4% do seu dia. Vale a pena.','Você não precisa ser extrema, só consistente.','Descansar também faz parte do treino.','O difícil de hoje vira o aquecimento de amanhã.','Comemore cada vitória, até as pequenas.','Foco no processo, o resultado chega.','Seu único limite é aquele que você aceita.','Bora! O primeiro passo é entrar pela catraca.'];
+function fraseDoDia(){ const d=new Date(), i=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5); return FRASES[i%FRASES.length]; }
+function diasAteAniv(nasc){
+  if(!nasc) return 999; const h=new Date(); h.setHours(0,0,0,0);
+  const [y,m,d]=nasc.split('-').map(Number); let a=new Date(h.getFullYear(),m-1,d);
+  if(a<h) a=new Date(h.getFullYear()+1,m-1,d); return Math.round((a-h)/864e5);
+}
+function anivHTML(lista, titulo, quem){
+  const L=lista.map(p=>({...p, dias:diasAteAniv(p.nasc)})).filter(p=>p.dias<=30).sort((a,b)=>a.dias-b.dias);
+  return `<div class="entre"><h3>${titulo}</h3><span class="peq">próximos 30 dias</span></div>` + (L.map(p=>`<div class="entre" style="padding:4px 0"><div class="linha"><span class="avatar" style="width:36px;height:36px">${esc(p.ini)}</span><div><b style="display:block;font-size:14px">${esc(p.nome)}</b><span class="peq">${dt(p.nasc).slice(0,5)} · ${p.dias===0?'<b class="ok-txt">é hoje!</b>':p.dias===1?'amanhã':'em '+p.dias+' dias'}</span></div></div>${p.dias===0?`<button class="res ok" style="min-width:0" onclick="toast('Mensagem de parabéns enviada para ${esc(p.nome)}!')">Dar parabéns</button>`:''}</div>`).join('') || `<span class="peq">Nenhum ${quem} faz aniversário nos próximos 30 dias.</span>`);
+}
+function desenhaExtras(){
+  $('#frase').textContent=fraseDoDia();
+  const cam=ALUNOS.find(a=>a.ini==='CM');
+  $('#aniv-aluno').innerHTML = diasAteAniv(cam.nasc)===0 ? '<div class="banner ruim"><b>Feliz aniversário, Camila!</b><span>Toda a equipe da Academia Domênica deseja um novo ano cheio de saúde e treinos.</span></div>' : '';
+  $('#prof-aniv').innerHTML = anivHTML(ALUNOS,'Aniversariantes','aluno');
+  $('#g-aniv').innerHTML = anivHTML(FUNC,'Aniversários da equipe','professor');
+}
+
+// ===== Gestor =====
+const dt = (iso) => iso ? iso.split('-').reverse().join('/') : '—';
+function sbvStatus(f){
+  if(!f.sbv) return { cls:'ruim', txt:'Sem certificado', val:'—' };
+  const v=new Date(f.sbv+'T12:00:00'); v.setFullYear(v.getFullYear()+SBV_ANOS);
+  const dias=Math.round((v-new Date())/864e5), val=v.toLocaleDateString('pt-BR');
+  if(dias<0) return { cls:'ruim', txt:'SBV vencido', val, dias };
+  if(dias<=60) return { cls:'aviso', txt:`SBV vence em ${dias} dias`, val, dias };
+  return { cls:'ok', txt:'SBV em dia', val, dias };
+}
+function desenhaGestor(){
+  const pend=FUNC.filter(f=>f.status==='pendente').length, ativos=FUNC.filter(f=>f.status==='ativo').length;
+  const alerta=FUNC.filter(f=>f.status!=='bloqueado' && sbvStatus(f).cls!=='ok').length;
+  $('#g-num').innerHTML = `<div class="met"><b>${ativos}</b><span class="peq">professores ativos</span></div><div class="met"><b style="color:#FFB547">${pend}</b><span class="peq">aguardando aprovação</span></div><div class="met"><b style="color:#FF5A4F">${alerta}</b><span class="peq">SBV vencido ou a vencer</span></div>`;
+  const F=[['todos','Todos'],['pendente','Pendentes'],['sbv','SBV com alerta'],['bloqueado','Bloqueados']];
+  $('#g-filtro').innerHTML = F.map(([k,t])=>`<button class="${estado.filtroG===k?'on':''}" data-f="${k}">${t}</button>`).join('');
+  $('#g-filtro').querySelectorAll('button').forEach(b=>b.onclick=()=>{ estado.filtroG=b.dataset.f; desenhaGestor(); });
+  const L=FUNC.filter(f=> estado.filtroG==='todos' || (estado.filtroG==='sbv' ? sbvStatus(f).cls!=='ok' : f.status===estado.filtroG));
+  $('#g-lista').innerHTML = L.map(f=>{ const s=sbvStatus(f);
+    const tag = f.status==='pendente' ? '<span class="st aviso">Aprovar</span>' : f.status==='bloqueado' ? '<span class="st ruim">Bloqueado</span>' : `<span class="st ${s.cls}">${s.cls==='ok'?'Em dia':s.cls==='aviso'?'SBV a vencer':'SBV vencido'}</span>`;
+    return `<button class="aluno" data-i="${FUNC.indexOf(f)}"><span class="avatar">${esc(f.ini)}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(f.nome)}</span><span class="peq">CREF ${esc(f.cref)} · ${s.txt}</span></span>${tag}</button>`; }).join('') || '<span class="peq">Ninguém neste filtro.</span>';
+  $('#g-lista').querySelectorAll('.aluno').forEach(b=>b.onclick=()=>abrirFunc(+b.dataset.i));
+}
+let funcAtual=null;
+function abrirFunc(i){
+  const f=FUNC[i]; funcAtual=f; const s=sbvStatus(f);
+  $('#f-ini').textContent=f.ini; $('#f-nome').textContent=f.nome; $('#f-cargo').textContent=f.cargo;
+  $('#f-pend').innerHTML = f.status==='pendente' ? '<div class="card" style="background:rgba(255,181,71,.12)"><b class="aviso-txt">Cadastro aguardando aprovação</b><span class="peq">Confira o CREF e o certificado de SBV antes de liberar o acesso aos alunos.</span></div>' : '';
+  $('#f-dados').innerHTML = [['CPF',f.cpf],['Nascimento',dt(f.nasc)],['WhatsApp',f.tel],['E-mail',f.email],['Endereço',f.end],['Emergência',f.emerg]].map(([a,b])=>`<span>${a}</span><span>${esc(b)}</span>`).join('');
+  $('#f-cref').innerHTML = `<span>Número</span><span>${esc(f.cref)}</span><span>Formação</span><span>${esc(f.formacao)}</span>`;
+  $('#f-cref-st').className='st '+(f.crefOk?'ok':'aviso'); $('#f-cref-st').textContent=f.crefOk?'Conferido':'Conferir';
+  $('#f-cref-ok').hidden=f.crefOk; $('#f-cref-ok').onclick=()=>{ f.crefOk=true; toast('CREF marcado como conferido.'); abrirFunc(i); };
+  $('#f-sbv-st').innerHTML=`<span class="st ${s.cls}">${s.txt}</span>`;
+  $('#f-sbv').innerHTML = `<span>Conclusão</span><span>${dt(f.sbv)}</span><span>Válido até</span><span class="${s.cls}-txt" style="font-weight:600">${s.val}</span><span>Arquivo</span><span>${f.arquivo?esc(f.arquivo.nome):'certificado-sbv.pdf (exemplo)'}</span>`;
+  const A = f.status==='pendente' ? [['btn','Aprovar e liberar acesso','aprovar'],['btn-linha','Recusar cadastro','recusar']]
+          : f.status==='bloqueado' ? [['btn','Desbloquear acesso','aprovar']] : [['btn-linha','Bloquear acesso ao app','bloquear']];
+  $('#f-acoes').innerHTML = A.map(([c,t,a])=>`<button class="${c}" data-a="${a}">${t}</button>`).join('');
+  $('#f-acoes').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.a;
+    if(a==='aprovar'){ if(!f.crefOk) return toast('Marque o CREF como conferido antes de aprovar.'); f.status='ativo'; f.cargo=f.cargo.replace(' (cadastro novo)',''); toast('Acesso liberado para '+f.nome+'.'); }
+    if(a==='recusar'){ FUNC.splice(FUNC.indexOf(f),1); toast('Cadastro recusado.'); return ir('gestor'); }
+    if(a==='bloquear'){ if(!confirm('Bloquear o acesso de '+f.nome+' ao app?')) return; f.status='bloqueado'; toast(f.nome+' não acessa mais o app.'); }
+    abrirFunc(FUNC.indexOf(f));
+  });
+  ir('func');
+}
+function verCertificado(){
+  const f=funcAtual; let h;
+  if(f.arquivo && f.arquivo.tipo.startsWith('image/')) h=`<img src="${f.arquivo.url}" alt="Certificado enviado por ${esc(f.nome)}" style="width:100%;border-radius:12px">`;
+  else if(f.arquivo) h=`<a class="btn" href="${f.arquivo.url}" target="_blank" rel="noopener">Abrir PDF enviado</a>`;
+  else h=`<div style="background:#fff;color:#111418;border-radius:12px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:8px;border:6px double #DC2328">
+      <span style="font-size:11px;letter-spacing:.12em">CERTIFICADO · EXEMPLO</span>
+      <b style="font-family:Montserrat,sans-serif;font-size:18px">Suporte Básico de Vida (SBV/BLS)</b>
+      <span style="font-size:13px">Certificamos que</span><b style="font-size:17px">${esc(f.nome)}</b>
+      <span style="font-size:13px">concluiu o curso com carga horária de 8 horas em ${dt(f.sbv)}.</span>
+      <span style="font-size:12px;color:#555">[instituição] · [nº do certificado]</span></div>`;
+  $('#cert-corpo').innerHTML = h + `<span class="peq">Validade considerada no app: ${SBV_ANOS} anos (até ${sbvStatus(f).val}).</span>`;
+  $('#modal-cert').classList.add('on');
+}
+
+// ===== Perfil do professor =====
+function desenhaPerfil(){
+  const f=FUNC.find(x=>x.ini==='CR'), s=sbvStatus(f);
+  $('#perfil-dados').innerHTML = [['CPF',f.cpf],['Nascimento',dt(f.nasc)],['WhatsApp',f.tel],['E-mail',f.email],['Endereço',f.end],['Emergência',f.emerg]].map(([a,b])=>`<span>${a}</span><span>${esc(b)}</span>`).join('');
+  $('#perfil-cref').innerHTML = `<span>Número</span><span>${esc(f.cref)}</span><span>Formação</span><span>${esc(f.formacao)}</span>`;
+  $('#perfil-sbv-st').innerHTML = `<span class="st ${s.cls}">${s.txt}</span>`;
+  $('#perfil-sbv').innerHTML = `<span>Conclusão</span><span>${dt(f.sbv)}</span><span>Válido até</span><span class="${s.cls}-txt" style="font-weight:600">${s.val}</span>`;
+}
+function atualizaSBV(){
+  const f=FUNC.find(x=>x.ini==='CR'), d=$('#perfil-data').value, arq=$('#perfil-arq').files[0];
+  if(!d || !arq) return toast('Escolha o arquivo do certificado e a data de conclusão.');
+  f.sbv=d; f.arquivo={url:URL.createObjectURL(arq), tipo:arq.type, nome:arq.name};
+  desenhaPerfil(); toast('Certificado enviado. O gestor vai conferir.');
+}
 
 // ===== Cálculos =====
 const num = (v) => parseFloat(String(v).replace(',', '.'));
@@ -505,6 +1073,7 @@ function somatocarta(t){
 const somaHTML = (t) => [['Endo',t.endo],['Meso',t.meso],['Ecto',t.ecto]].map(([n,v])=>`<div><b style="font-family:Montserrat,sans-serif;font-size:24px">${fmt(v)}</b><div class="peq">${n}</div></div>`).join('');
 
 // Avaliação do aluno (exemplo da Camila)
+estado.abaAl='resumo';
 function desenhaAvaliacaoAluno(){
   const m = { peso:64.2, alt:165, dtri:18, dsub:15, dsup:14, dpan:16, dum:6.0, dfe:8.8, braco:29, pant:36 };
   const imc = m.peso / (m.alt/100)**2;
@@ -512,6 +1081,14 @@ function desenhaAvaliacaoAluno(){
   $('#al-pa-c').textContent = paClasse(118,76);
   const t = somatotipo(m);
   $('#al-soma').innerHTML = somaHTML(t); $('#al-soma-c').textContent = somaNome(t); $('#al-carta').innerHTML = somatocarta(t);
+  $('#al-agenda').innerHTML = agendaHTML('CM'); $('#al-atencao').innerHTML = atencaoHTML('CM');
+  const ag=estado.agenda.CM; $('#ini-aval').textContent = ag ? dt(ag.data)+' às '+ag.hora : 'marcar';
+  const P={resumo:'#al-p-resumo',evol:'#al-p-evol',fotos:'#al-p-fotos',anam:'#al-p-anam'};
+  abas($('#al-abas'), [['resumo','Resumo'],['evol','Evolução'],['fotos','Fotos'],['anam','Anamnese']], estado.abaAl, (k)=>{ estado.abaAl=k; desenhaAvaliacaoAluno(); });
+  Object.entries(P).forEach(([k,sel])=>$(sel).hidden = k!==estado.abaAl);
+  if(estado.abaAl==='evol') renderEvol($('#al-p-evol'),'CM');
+  if(estado.abaAl==='fotos') renderFotos($('#al-p-fotos'),'CM');
+  if(estado.abaAl==='anam') renderAnamnese($('#al-p-anam'),'CM',true);
 }
 
 // Formulário do professor
@@ -573,13 +1150,13 @@ function abrirOmni(){
 }
 $('#omni-ok').onclick=()=>{
   estado.omni = omniSel; $('#modal-omni').classList.remove('on'); fechaTimer();
-  const f=EXERCICIOS.filter(e=>estado.feitos[e.id]).length;
-  toast(`Treino salvo (${f} de ${EXERCICIOS.length}) · esforço ${omniSel}: ${omniTxt(omniSel).toLowerCase()}`);
+  const L=DIVS()[estado.divAluno].ex, f=L.filter((e,i)=>estado.feitos[estado.divAluno+'-'+i]).length;
+  toast(`Treino salvo (${f} de ${L.length}) · esforço ${omniSel}: ${omniTxt(omniSel).toLowerCase()}`);
   estado.semana[HOJE]=true; desenhaSemana(); marcaPresenca(); ir('inicio');
 };
 
 // ===== Início do app =====
-desenhaSemana(); desenhaAulas(); desenhaTreino(); desenhaAlunos(); desenhaAvaliacaoAluno(); desenhaCamposAv();
+desenhaExtras(); desenhaSemana(); desenhaAulas(); desenhaTreino(); desenhaAlunos(); desenhaAvaliacaoAluno(); desenhaCamposAv();
 const h=location.hash.slice(1);
 if(['cadastro'].includes(h)) ir(h);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
