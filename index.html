@@ -437,6 +437,8 @@ th+th,td+td{padding-left:10px}
     <button class="link" onclick="ir('gestor')">← Equipe</button>
     <div class="linha"><span class="avatar" id="f-ini" style="width:52px;height:52px;border-radius:26px"></span><div><h1 id="f-nome"></h1><span class="peq" id="f-cargo"></span></div></div>
     <div id="f-pend"></div>
+    <button class="btn-linha" id="f-editar">✏️ Editar dados</button>
+    <form class="card" id="f-edit" hidden style="gap:12px"></form>
     <div class="card"><h3>Dados pessoais</h3><div class="dados" id="f-dados"></div></div>
     <div class="card" id="f-cons-card"><div class="entre"><h3 id="f-cons-t">CREF</h3><span class="st aviso" id="f-cref-st">Conferir</span></div><div class="dados" id="f-cref"></div>
       <a href="https://www.cref1.org.br" target="_blank" rel="noopener" class="link">Consultar no site do CREF1 →</a>
@@ -1613,7 +1615,7 @@ async function salvarAgora(){
           r = await sb.from('perfis').insert({ id, papel: tipo==='aluno'?'aluno':(obj.papel||'prof'), email: v.email||null, nome:v.nome, status:v.status||'ativo', dados:v.dados });
           if(!r.error){ SRV_PERFIS.add(id); obj.novo=false; }
         } else {
-          const up={ nome:v.nome, dados:v.dados }; if(MEU.papel==='gestor' && tipo==='func') up.status=v.status;
+          const up={ nome:v.nome, dados:v.dados }; if(MEU.papel==='gestor' && tipo==='func'){ up.status=v.status; if(!obj.conta) up.email=v.email||null; }
           r = await sb.from('perfis').update(up).eq('id', id);
         }
         if(!r.error && CERT_PEND[id]){ const a=CERT_PEND[id]; delete CERT_PEND[id]; await enviaCertificado(id, a); }
@@ -1735,7 +1737,43 @@ function abrirFunc(i){
     if(a==='bloquear'){ if(!confirm('Bloquear o acesso de '+f.nome+' ao app?')) return; f.status='bloqueado'; toast(f.nome+' não acessa mais o app.'); }
     abrirFunc(FUNC.indexOf(f));
   });
+  $('#f-edit').hidden=true; $('#f-editar').hidden=false;
+  $('#f-editar').onclick=()=>editarFunc(f);
   ir('func');
+}
+function editarFunc(f){
+  const E=$('#f-edit'), v=(x)=>esc(x&&x!=='—'?x:'');
+  const crefNum=(f.cref||'').replace(/\/RJ$/,'');
+  E.innerHTML = `<h3>Editar dados</h3>
+    <label class="campo">Nome completo<input data-e="nome" value="${v(f.nome)}"></label>
+    <label class="campo">E-mail${f.conta?' (de login: só a própria pessoa troca)':''}<input type="email" data-e="email" value="${v(f.email)}" ${f.conta?'disabled':''} placeholder="usado para criar a conta no app"></label>
+    <label class="campo">Função<select data-e="cargo">${Object.keys(FUNCOES).map(o=>`<option ${o===f.cargo.replace(' (cadastro novo)','')?'selected':''}>${o}</option>`).join('')}</select></label>
+    <div class="grade2" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+      <label class="campo">CPF<input data-e="cpf" value="${v(f.cpf)}" inputmode="numeric"></label>
+      <label class="campo">Nascimento<input type="date" data-e="nasc" value="${f.nasc||''}"></label>
+      <label class="campo">WhatsApp<input type="tel" data-e="tel" value="${v(f.tel)}"></label>
+      <label class="campo">Nº do registro (CREF/CRN/CREFITO)<input data-e="cref" value="${v(crefNum)}"></label>
+      <label class="campo">Formação<input data-e="formacao" value="${v(f.formacao)}"></label>
+      <label class="campo">Conclusão do curso de SBV<input type="date" data-e="sbv" value="${f.sbv||''}"></label>
+    </div>
+    <label class="campo">Endereço<input data-e="end" value="${v(f.end)}"></label>
+    <label class="campo">Contato de emergência<input data-e="emerg" value="${v(f.emerg)}"></label>
+    <div class="grade2"><button type="button" class="btn-linha" data-x>Cancelar</button><button class="btn" type="submit">Salvar</button></div>`;
+  E.hidden=false; $('#f-editar').hidden=true; E.scrollIntoView({behavior:'smooth',block:'start'});
+  E.querySelector('[data-x]').onclick=()=>{ E.hidden=true; $('#f-editar').hidden=false; };
+  E.onsubmit=(e)=>{ e.preventDefault();
+    const g=(k)=>E.querySelector(`[data-e=${k}]`).value.trim();
+    const nome=g('nome'), email=g('email').toLowerCase();
+    if(!nome) return toast('O nome não pode ficar vazio.');
+    if(email && !/^\S+@\S+\.\S+$/.test(email)) return toast('E-mail inválido.');
+    if(email && !f.conta && (FUNC.some(x=>x!==f && (x.email||'').toLowerCase()===email) || ALUNOS.some(a=>(a.email||'').toLowerCase()===email))) return toast('Já existe um cadastro com este e-mail.');
+    const cargo=g('cargo'), cons=FUNCOES[cargo], cref=g('cref');
+    Object.assign(f, { nome, cargo, conselho:cons, cpf:g('cpf')||'—', nasc:g('nasc'), tel:g('tel')||'—', end:g('end')||'—', emerg:g('emerg')||'—', formacao:g('formacao')||'—', sbv:g('sbv'),
+      cref: cons ? (cref ? cref+(cons==='CREF' && !/\//.test(cref)?'/RJ':'') : '—') : '—', ini: iniciais(nome) });
+    if(!f.conta) f.email=email;
+    if(!cons) f.crefOk=true;
+    toast('Dados de '+nome+' salvos.'); abrirFunc(FUNC.indexOf(f));
+  };
 }
 async function verCertificado(){
   const f=funcAtual; let h;
