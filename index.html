@@ -7,6 +7,7 @@
 <title>Academia Domênica</title>
 <link rel="manifest" href="manifest.json">
 <script src="qrcode.js"></script>
+<script src="supabase.js"></script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -197,16 +198,16 @@ th+th,td+td{padding-left:10px}
       <img src="logo.png" alt="Academia Domênica fitness" style="width:230px;height:auto">
       <span class="sub">App do aluno, do professor e da gestão</span>
     </div>
-    <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:none;flex-direction:column;gap:10px">
       <span class="peq">Entrar como</span>
       <div class="seg" data-perfil="login" style="grid-template-columns:repeat(3,1fr)"><button class="on" data-p="aluno">Aluno</button><button data-p="prof">Professor</button><button data-p="gestor">Gestor</button></div>
       <span class="peq" id="login-dica">Veja seu treino, suas avaliações e reserve aulas.</span>
     </div>
     <form id="form-login" style="display:flex;flex-direction:column;gap:14px">
-      <label class="campo"><span id="login-rotulo">CPF ou e-mail</span><input type="text" autocomplete="username" placeholder="seu@email.com"></label>
-      <label class="campo">Senha<input type="password" autocomplete="current-password" placeholder="••••••••"></label>
-      <button type="button" class="link" style="align-self:flex-end" onclick="toast('Na versão final, enviamos um link para redefinir a senha.')">Esqueci a senha</button>
-      <button class="btn" type="submit" id="login-botao">Entrar na área do aluno</button>
+      <label class="campo"><span id="login-rotulo">E-mail</span><input type="email" id="login-email" autocomplete="username" placeholder="seu@email.com"></label>
+      <label class="campo">Senha<input type="password" id="login-senha" autocomplete="current-password" placeholder="••••••••"></label>
+      <button type="button" class="link" style="align-self:flex-end" onclick="esqueciSenha()">Esqueci a senha</button>
+      <button class="btn" type="submit" id="login-botao">Entrar</button>
     </form>
     <div style="display:flex;justify-content:center;align-items:center;gap:6px;font-size:14px;color:#A3ABB3">Ainda não tem conta?<button class="link" onclick="ir('cadastro')">Criar conta</button></div>
   </div>
@@ -217,11 +218,12 @@ th+th,td+td{padding-left:10px}
   <div class="conteudo" style="gap:14px">
     <button class="link" onclick="ir('login')">← Voltar para o login</button>
     <div class="linha"><img src="logo.png" alt="" style="width:80px;height:auto"><div><h1>Criar conta</h1><span class="sub">Leva menos de 1 minuto</span></div></div>
-    <div class="seg" data-perfil="cad"><button class="on" data-p="aluno">Sou aluno</button><button data-p="prof">Sou professor</button></div>
+    <div class="seg" data-perfil="cad"><button class="on" data-p="aluno">Sou aluno</button><button data-p="prof">Sou professor</button><button data-p="gestor" id="cad-gestor" hidden>Sou gestor</button></div>
     <form id="form-cad" style="display:flex;flex-direction:column;gap:12px">
       <label class="campo">Nome completo<input type="text" autocomplete="name" placeholder="Seu nome"></label>
       <label class="campo">E-mail<input type="email" autocomplete="email" placeholder="seu@email.com"></label>
       <label class="campo">WhatsApp<input type="tel" autocomplete="tel" placeholder="(21) 9 0000-0000"></label>
+      <label class="campo">Crie uma senha<input type="password" id="cad-senha" autocomplete="new-password" placeholder="mínimo 6 caracteres"></label>
       <div id="campos-prof" hidden style="display:flex;flex-direction:column;gap:12px">
         <div class="secao">Dados pessoais</div>
         <div class="grade2"><label class="campo">CPF<input type="text" inputmode="numeric" placeholder="000.000.000-00"></label><label class="campo">Nascimento<input type="date"></label></div>
@@ -285,7 +287,7 @@ th+th,td+td{padding-left:10px}
 <section class="tela" id="ficha">
   <div class="conteudo">
     <div class="entre" style="padding:0 4px">
-      <div class="linha"><img src="logo.png" alt="Academia Domênica" style="width:70px;height:auto"><div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Área do professor</span><div style="font-weight:700">Professor</div></div></div>
+      <div class="linha"><img src="logo.png" alt="Academia Domênica" style="width:70px;height:auto"><div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Área do professor</span><div style="font-weight:700" id="prof-nome">Professor</div></div></div>
       <button class="link" onclick="sair()">Sair</button>
     </div>
     <div id="ficha-aluno" class="card" style="flex-direction:row;align-items:center;padding:12px 14px">
@@ -297,7 +299,7 @@ th+th,td+td{padding-left:10px}
     <nav class="rail" id="ficha-abas" aria-label="Seções da ficha"></nav>
     <div class="ficha-main">
     <div id="aba-v" class="aba" style="display:flex;flex-direction:column;gap:12px">
-      <div><span class="peq" id="pv-data"></span><h1 style="font-size:23px">Olá, Professor</h1></div>
+      <div><span class="peq" id="pv-data"></span><h1 style="font-size:23px" id="prof-ola">Olá, Professor</h1></div>
       <div class="card" style="padding:12px 14px"><span style="font-weight:600;line-height:1.4" id="pv-frase"></span></div>
       <label class="campo">Buscar aluno pelo nome<input type="search" id="busca" placeholder="Digite o nome"></label>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px" id="pv-cards"></div>
@@ -522,22 +524,23 @@ th+th,td+td{padding-left:10px}
 
 <script>
 // ===== Estado da demonstração (na versão final vem do Supabase) =====
+let EU = null, MEU = null;
 const estado = {
-  perfil: 'aluno', perfilCad: 'aluno', dia: 'qua',
+  perfil: 'aluno', perfilCad: 'aluno', dia: null,
   reservas: {}, fila: {},
   feitos: { 'A-0': true, 'A-1': true }, divAluno: 'A', alunoFicha: null, divProf: 'A', filtroG: 'todos', libGrupo: 'Todos',
   semana: [false, false, false, false, false, false, false]
 };
 
-const HOJE = 2; // quarta-feira (na versão final vem da data do celular)
 const GRADE = {
   seg: [['z07','07h','Zumba','50 min'],['j08','08h','Jump','50 min'],['j19','19h','Jump','50 min']],
   ter: [['f07','07h','Funcional','50 min'],['s08','08h','Spinning','45 min'],['s18','18h','Spinning','45 min'],['f19','19h','Funcional','50 min']],
   sab: []
 };
 GRADE.qua = GRADE.seg; GRADE.sex = GRADE.seg; GRADE.qui = GRADE.ter;
-const LOTADAS = { 'qui-s18': true, 'qua-z07': true };
-const DIAS = [['qua','Hoje','16'],['qui','Qui','17'],['sex','Sex','18'],['sab','Sáb','19'],['seg','Seg','21']];
+const DSEM=['dom','seg','ter','qua','qui','sex','sab'], DNOME=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const isoLocal=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const DIAS = (()=>{ const L=[]; const d=new Date(); for(let i=0;L.length<6 && i<10;i++){ const x=new Date(d); x.setDate(d.getDate()+i); if(x.getDay()===0) continue; L.push([isoLocal(x), i===0?'Hoje':DNOME[x.getDay()], String(x.getDate()), DSEM[x.getDay()]]); } return L; })();
 
 // Exercício: nome, grupo, séries, repetições, carga, descanso (s)
 const ex = (nome, grupo, s, r, carga, d, cad='2-0-2') => ({ nome, grupo, s, r, carga, d, cad });
@@ -604,9 +607,10 @@ function ir(id){
   document.querySelectorAll('nav.abas button').forEach(b=>b.classList.toggle('on', b.dataset.ir===id));
   if(!['treino','inicio'].includes(id) && !crono.rodando) fechaTimer();
   window.scrollTo(0,0);
+  if(['ficha','galunos','gestor','fin'].includes(id)) atualizaSeVelho(id);
   if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
 }
-function sair(){ ir('login'); }
+async function sair(){ try{ await salvarAgora(); if(sb) await sb.auth.signOut(); }catch(e){} location.hash=''; location.reload(); }
 document.querySelectorAll('nav.abas button').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
 
 // ===== Login e cadastro =====
@@ -619,18 +623,49 @@ seletor($('[data-perfil=login]'), (p)=>{
   $('#login-dica').textContent=T[0]; $('#login-rotulo').textContent=T[1]; $('#login-botao').textContent=T[2];
 });
 seletor($('[data-perfil=cad]'), (p)=>{
-  estado.perfilCad=p; const a=p==='aluno';
+  estado.perfilCad=p; const a=p!=='prof';
   $('#campos-prof').hidden=a;
-  $('#cad-dica').textContent = a ? 'Depois de criar a conta, a gestão confirma sua matrícula e seu professor libera o treino.' : 'Seu acesso fica pendente até o gestor conferir o CREF e o certificado de SBV.';
+  $('#cad-dica').textContent = p==='gestor' ? 'Conta da gestão da academia. Só a primeira conta de gestão é criada por aqui.' : a ? 'Depois de criar a conta, a gestão confirma sua matrícula e seu professor libera o treino.' : 'Seu acesso fica pendente até o gestor conferir o CREF e o certificado de SBV.';
 });
-$('#form-login').onsubmit=(e)=>{ e.preventDefault(); ir({aluno:'inicio',prof:'ficha',gestor:'gestor'}[estado.perfil]); if(estado.perfil==='prof'){ estado.abaFicha='v'; mostraAbaFicha(); } if(estado.perfil==='aluno'){ estado.alAtivo='h'; desenhaRailAluno(); } };
-$('#form-cad').onsubmit=(e)=>{
+$('#form-login').onsubmit=async(e)=>{ e.preventDefault();
+  const email=$('#login-email').value.trim(), senha=$('#login-senha').value;
+  if(!email || !senha) return toast('Digite seu e-mail e sua senha.');
+  if(!sb) return toast('Sem conexão com o servidor. Verifique a internet.');
+  const btn=$('#login-botao'); btn.disabled=true; btn.textContent='Entrando...';
+  const { error } = await sb.auth.signInWithPassword({ email, password:senha });
+  btn.disabled=false; btn.textContent='Entrar';
+  if(error) return toast(/confirm/i.test(error.message) ? 'Confirme seu e-mail pelo link que enviamos e tente de novo.' : 'E-mail ou senha incorretos.');
+  await entrarNoApp();
+};
+async function esqueciSenha(){
+  const email=$('#login-email').value.trim(); if(!email) return toast('Digite seu e-mail no campo acima e toque em "Esqueci a senha".');
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin+location.pathname });
+  toast(error ? 'Não deu para enviar agora. Tente de novo em alguns minutos.' : 'Se o e-mail estiver cadastrado, você recebe um link para criar uma nova senha.');
+}
+$('#form-cad').onsubmit=async(e)=>{
   e.preventDefault();
-  if(estado.perfilCad==='aluno'){ registraAluno(); estado.perfil='aluno'; estado.alAtivo='a'; toast('Conta criada! Agora complete sua anamnese.'); delete estado.anamnese.AE; return goAl('a'); }
-  const ins=$('#form-cad').querySelectorAll('input'); const nome=(ins[0].value||'Novo professor').trim();
-  const arq=$('#cad-sbv-arq').files[0];
-  FUNC.unshift({ ini:nome.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase(), nome, cargo:'Professor (cadastro novo)', cpf:ins[3].value||'—', nasc:ins[4].value, tel:ins[2].value||'—', email:ins[1].value||'—', end:ins[5].value||'—', emerg:ins[6].value||'—', cref:($('#cad-cref').value||'—')+'/RJ', formacao:'—', crefOk:false, sbv:$('#cad-sbv-data').value||'', arquivo: arq?{url:URL.createObjectURL(arq), tipo:arq.type, nome:arq.name}:null, status:'pendente' });
-  ir('pendente');
+  if(!sb) return toast('Sem conexão com o servidor. Verifique a internet.');
+  const ins=$('#form-cad').querySelectorAll('input'); const nome=ins[0].value.trim(), email=ins[1].value.trim(), whats=ins[2].value.trim(), senha=$('#cad-senha').value;
+  const papel=estado.perfilCad||'aluno';
+  if(!nome || !email) return toast('Preencha nome e e-mail.');
+  if(senha.length<6) return toast('A senha precisa ter pelo menos 6 caracteres.');
+  let dados={};
+  const hoje=new Date().toISOString().slice(0,10);
+  if(papel==='aluno') dados={ al:{ nasc:'', sexo:'F', info:'Cadastro novo · anamnese pendente', tag:'Novo', alerta:true }, pessoais:{ nome, email, whats, desde:hoje } };
+  let arq=null;
+  if(papel==='prof'){ const cp=$('#campos-prof').querySelectorAll('input[type=text],input[type=date]');
+    arq=$('#cad-sbv-arq').files[0];
+    if(!$('#cad-cref').value.trim()) return toast('Informe o número do CREF.');
+    dados={ func:{ cargo:'Professor (cadastro novo)', cpf:cp[0].value||'—', nasc:cp[1].value, tel:whats||'—', end:cp[2].value||'—', emerg:cp[3].value||'—', conselho:'CREF', cref:$('#cad-cref').value.trim()+'/RJ', formacao:'—', crefOk:false, sbv:$('#cad-sbv-data').value||'', arquivo: arq?{nome:arq.name, tipo:arq.type}:null } }; }
+  if(papel==='gestor') dados={ func:{ cargo:'Gestão / administrativo', conselho:'', cref:'—', crefOk:true, tel:whats||'—', cpf:'—', end:'—', emerg:'—', formacao:'—', sbv:'' } };
+  const btn=$('#form-cad button[type=submit]'); btn.disabled=true;
+  const r = await sb.auth.signUp({ email, password:senha, options:{ data:{ papel, nome, dados }, emailRedirectTo: location.origin+location.pathname } });
+  btn.disabled=false;
+  if(r.error) return toast(/registered|exists/i.test(r.error.message) ? 'Este e-mail já tem conta. Volte e toque em Entrar.' : /rate/i.test(r.error.message) ? 'Muitos cadastros seguidos. Espere alguns minutos e tente de novo.' : 'Não deu para criar a conta: '+r.error.message);
+  let ses=r.data.session;
+  if(!ses){ const l=await sb.auth.signInWithPassword({ email, password:senha }); ses=l.data.session; }
+  if(!ses){ $('#pendente h1').textContent='Confirme seu e-mail'; $('#pendente .sub').textContent='Enviamos um link para '+email+'. Abra o e-mail, toque no link e depois entre no app com seu e-mail e senha.'; return ir('pendente'); }
+  await entrarNoApp({ novo:true, arq });
 };
 
 // ===== Início =====
@@ -638,7 +673,7 @@ $('#form-cad').onsubmit=(e)=>{
 const EMO=['😌','🙂','😊','😐','😅','😓','😰','😖','😫','🥵','😵'];
 const PSE_SC={ omni:{nome:'OMNI-RES',sub:'escala de percepção de esforço para exercícios resistidos (musculação)',cap:['Extremamente fácil','Muito fácil','Fácil','Meio fácil','Um pouco fácil','Moderado','Um pouco difícil','Meio difícil','Difícil','Muito difícil','Extremamente difícil']},
   borg:{nome:'CR-10 de Borg (Foster)',sub:'PSE da sessão para outras modalidades (aeróbio, funcional, esportes)',cap:['Repouso','Muito, muito fácil','Fácil','Moderado','Um pouco difícil','Difícil','Difícil a muito difícil','Muito difícil','Muito, muito difícil','Quase máximo','Máximo']} };
-estado.pseCfg = { AE:{ on:true, scale:'omni', mode:'exercicio' } };
+estado.pseCfg = {};
 estado.pseLog = {};
 const pseCfgDe=(ini)=>estado.pseCfg[ini]||(estado.pseCfg[ini]={on:true,scale:'omni',mode:'exercicio'});
 const pseCap=(k,n)=>PSE_SC[k].cap[n];
@@ -648,9 +683,9 @@ function pseBloco(k,ctx,titulo){ return `<div class="pse-box" style="display:fle
 document.addEventListener('click',(e)=>{ const t=e.target.closest('.pt'); if(!t) return; const g=t.closest('.pg'); const ctx=g.dataset.ctx, k=g.dataset.sc, n=+t.dataset.n;
   PSE_SEL[ctx]=n; g.querySelectorAll('.pt').forEach(x=>x.classList.toggle('on',x===t)); const st=document.querySelector(`.pst[data-st="${ctx}"]`); if(st){ st.classList.remove('w'); st.textContent='Selecionado: '+n+' — '+pseCap(k,n); }
   if(ctx==='ex'){ $('#pse-ok').disabled=false; $('#pse-ok').style.opacity=1; } });
-function salvaPse(o){ const t=new Date(), p=(n)=>String(n).padStart(2,'0'); (estado.pseLog.AE ||= []).push(Object.assign({ d:t.toISOString().slice(0,10), h:p(t.getHours())+':'+p(t.getMinutes()), sc:pseCfgDe('AE').scale }, o)); }
+function salvaPse(o){ const t=new Date(), p=(n)=>String(n).padStart(2,'0'); (estado.pseLog[EU] ||= []).push(Object.assign({ d:t.toISOString().slice(0,10), h:p(t.getHours())+':'+p(t.getMinutes()), sc:pseCfgDe(EU).scale }, o)); }
 function abrirPseEx(nome, key){
-  delete PSE_SEL.ex; const c=pseCfgDe('AE');
+  delete PSE_SEL.ex; const c=pseCfgDe(EU);
   $('#pse-t').textContent=nome; $('#pse-corpo').innerHTML=pseBloco(c.scale,'ex','Como foi o esforço neste exercício?');
   $('#pse-ok').disabled=true; $('#pse-ok').style.opacity=.5;
   $('#pse-ok').onclick=()=>{ const n=PSE_SEL.ex; if(n==null) return; estado.log[key].pse=n; salvaPse({ div:estado.divAluno, ex:nome, tp:'exercicio', n }); $('#modal-pse').classList.remove('on'); desenhaTreino(); };
@@ -660,14 +695,14 @@ function abrirPseEx(nome, key){
 
 estado.log = {};
 estado.alAtivo='h'; estado.restPad=60;
-function primeiroNome(){ return 'Aluno'; }
+function primeiroNome(){ const n=(MEU&&MEU.nome)||(EU&&(estado.dados[EU]||{}).nome)||'Aluno'; return esc(n.trim().split(/\s+/)[0]); }
 function desenhaSemana(){ renderHome(); }
 function marcaPresenca(){}
 function renderHome(){
   const w=estado.semana.filter(Boolean).length, m=4, p=Math.min(1,w/m), R=30, C=2*Math.PI*R;
-  const ds=DIVS(), L1=estado.divAluno in ds?estado.divAluno:ordDiv(ds)[0], an=estado.anamnese.AE;
-  const ses=(estado.sessoes.AE||[]).filter(x=>x.data.slice(0,10)===new Date().toISOString().slice(0,10)), bad=ses.length && nivelMax(alertasSessao(ses[0], ehDiab('AE')))!=='ok';
-  const cam=ALUNOS.find(a=>a.ini==='AE')||{nasc:''}, ag=estado.agenda.AE;
+  const ds=DIVS(), L1=estado.divAluno in ds?estado.divAluno:ordDiv(ds)[0], an=estado.anamnese[EU];
+  const ses=(estado.sessoes[EU]||[]).filter(x=>x.data.slice(0,10)===new Date().toISOString().slice(0,10)), bad=ses.length && nivelMax(alertasSessao(ses[0], ehDiab(EU)))!=='ok';
+  const cam=ALUNOS.find(a=>a.ini===EU)||{nasc:''}, ag=estado.agenda[EU];
   $('#home-box').innerHTML = `
     <div class="alh"><img src="logo.png" alt="Academia Domênica fitness" style="width:96px;height:auto"><div><h1 style="font-size:24px">Olá, ${primeiroNome()}</h1><span class="sub">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span></div></div>
     ${diasAteAniv(cam.nasc)===0?'<div class="banner ruim"><b>Feliz aniversário! 🎉</b><span>Toda a equipe da Academia Domênica deseja um novo ano cheio de saúde e treinos.</span></div>':''}
@@ -678,7 +713,7 @@ function renderHome(){
     <div class="card"><b>🏋️ Treino de hoje</b><span class="peq">${divNome(L1)} · ${esc(ds[L1].nome||'')}</span><button class="btn" onclick="goAl('t')">Abrir treinos</button></div>
     <div class="card"><b>📅 Aulas coletivas</b><span class="peq">${Object.keys(estado.reservas).filter(k=>estado.reservas[k]).length} reserva(s) · Jump, Zumba, Funcional e Spinning</span><button class="btn-linha" onclick="goAl('c')">Ver horários e reservar</button></div>
     <div class="grade2">
-      ${(()=>{ const f=FIN.find(x=>x.ini==='AE'); if(!f) return `<button class="met" style="border:0;color:#F2F4F5;text-align:left" onclick="goAl('p')"><span class="peq">Mensalidade</span><span style="font-weight:600">—</span><span class="peq">ainda não cadastrada</span></button>`; const st=finStatus(f); return `<button class="met" style="border:${st.cls==='ok'?'0':'1.5px solid '+(st.cls==='ruim'?'#FF5A4F':'#FFB547')};color:#F2F4F5;text-align:left" onclick="goAl('p')"><span class="peq">Mensalidade</span><span style="font-weight:600" class="${st.cls}-txt">${st.cls==='ok'?'Em dia ✓':st.txt}</span><span class="peq">${st.cls==='ok'?'':'Toque para pagar'}</span></button>`; })()}
+      ${(()=>{ const f=FIN.find(x=>x.ini===EU); if(!f) return `<button class="met" style="border:0;color:#F2F4F5;text-align:left" onclick="goAl('p')"><span class="peq">Mensalidade</span><span style="font-weight:600">—</span><span class="peq">ainda não cadastrada</span></button>`; const st=finStatus(f); return `<button class="met" style="border:${st.cls==='ok'?'0':'1.5px solid '+(st.cls==='ruim'?'#FF5A4F':'#FFB547')};color:#F2F4F5;text-align:left" onclick="goAl('p')"><span class="peq">Mensalidade</span><span style="font-weight:600" class="${st.cls}-txt">${st.cls==='ok'?'Em dia ✓':st.txt}</span><span class="peq">${st.cls==='ok'?'':'Toque para pagar'}</span></button>`; })()}
       <button class="met" style="border:0;color:#F2F4F5;text-align:left" onclick="goAl('v')"><span class="peq">Próxima avaliação</span><span style="font-weight:600">${ag?dt(ag.data)+' às '+ag.hora:'marcar'}</span></button>
     </div>`;
 }
@@ -701,12 +736,12 @@ function renderAlx(k){
   const box=document.createElement('div'); box.style.cssText='display:flex;flex-direction:column;gap:12px';
   const T={d:'Meus dados',a:'Minha anamnese',f:'Minhas fotos',e:'Minha evolução',s:'Minhas aferições',p:'Minha mensalidade'}[k];
   el.innerHTML=`<h1>${T}</h1>`; el.appendChild(box);
-  if(k==='d') renderDados(box,'AE');
-  if(k==='a') renderAnamnese(box,'AE',true);
-  if(k==='f') renderFotos(box,'AE');
-  if(k==='e'){ renderEvol(box,'AE'); const pl=estado.pseLog.AE||[]; box.insertAdjacentHTML('beforeend', `<div class="card"><h3>Meu esforço (PSE)</h3>${pl.length?`<table><thead><tr><th>Data</th><th>Treino</th><th>Exercício</th><th>Nível</th></tr></thead><tbody>${pl.slice().reverse().slice(0,10).map(x=>`<tr><td>${dt(x.d).slice(0,5)}</td><td>${x.div==='FB'?'Full Body':x.div}</td><td>${x.tp==='sessao'?'Sessão':esc(x.ex)}</td><td><b>${x.n}</b> ${EMO[x.n]}</td></tr>`).join('')}</tbody></table>`:'<span class="peq">Nenhuma resposta ainda.</span>'}</div>`); }
-  if(k==='s') renderAfericao(box,'AE');
-  if(k==='p') renderPagamento(box,'AE');
+  if(k==='d') renderDados(box,EU);
+  if(k==='a') renderAnamnese(box,EU,true);
+  if(k==='f') renderFotos(box,EU);
+  if(k==='e'){ renderEvol(box,EU); const pl=estado.pseLog[EU]||[]; box.insertAdjacentHTML('beforeend', `<div class="card"><h3>Meu esforço (PSE)</h3>${pl.length?`<table><thead><tr><th>Data</th><th>Treino</th><th>Exercício</th><th>Nível</th></tr></thead><tbody>${pl.slice().reverse().slice(0,10).map(x=>`<tr><td>${dt(x.d).slice(0,5)}</td><td>${x.div==='FB'?'Full Body':x.div}</td><td>${x.tp==='sessao'?'Sessão':esc(x.ex)}</td><td><b>${x.n}</b> ${EMO[x.n]}</td></tr>`).join('')}</tbody></table>`:'<span class="peq">Nenhuma resposta ainda.</span>'}</div>`); }
+  if(k==='s') renderAfericao(box,EU);
+  if(k==='p') renderPagamento(box,EU);
 }
 const DADOS_SEC = [
   ['Identificação', [['nome','Nome completo','text','',2],['nasc','Data de nascimento','date'],['sexo','Sexo','sel',['','Feminino','Masculino','Prefiro não informar']],['cpf','CPF','text','000.000.000-00'],['rg','RG','text'],['prof','Profissão','text'],['civil','Estado civil','sel',['','Solteira(o)','Casada(o)','União estável','Divorciada(o)','Viúva(o)']]]],
@@ -757,9 +792,10 @@ const PROF_AULA = { Z:'Professor(a) da turma', J:'Professor(a) da turma', F:'Pro
 function desenhaAulas(){
   const adm = estado.perfil!=='aluno';
   $('#aulas .sub').textContent = adm ? 'Unidade Centro · defina as vagas de cada turma' : 'Unidade Centro · reserve até 30 min antes';
+  if(!estado.dia) estado.dia=DIAS[0][0];
   $('#dias').innerHTML = DIAS.map(([id,r,n])=>`<button class="${estado.dia===id?'on':''}" data-d="${id}"><span>${r}</span><b>${n}</b></button>`).join('');
   $('#dias').querySelectorAll('button').forEach(b=>b.onclick=()=>{ estado.dia=b.dataset.d; desenhaAulas(); });
-  const lista=GRADE[estado.dia];
+  const lista=GRADE[(DIAS.find(x=>x[0]===estado.dia)||DIAS[0])[3]]||[];
   if(!lista.length){ $('#lista-aulas').innerHTML='<div class="card" style="text-align:center;color:#C9CED3;font-size:14px">Sem aulas coletivas neste dia. A musculação funciona normalmente.</div>'; return; }
   $('#lista-aulas').innerHTML = lista.map(([cod,hora,nome,dur])=>{
     const id=estado.dia+'-'+cod, tot=estado.vagas[cod], oc=Math.min(estado.ocup[id]||0, tot), res=!!estado.reservas[id], fila=!!estado.fila[id], fech=!!estado.fechadas[id];
@@ -778,7 +814,7 @@ function desenhaAulas(){
         if(a==='-'){ const min=Math.max(1,(estado.ocup[id]||0)); if(estado.vagas[cod]<=min) return toast('Já tem '+min+' inscritos nesta turma.'); estado.vagas[cod]--; }
         if(a==='f'){ estado.fechadas[id]=!estado.fechadas[id]; toast(estado.fechadas[id]?'Turma fechada. Os alunos inscritos serão avisados.':'Turma reaberta.'); }
         return desenhaAulas(); }
-      const tot=estado.vagas[id.split('-')[1]], oc=estado.ocup[id]||0, res=estado.reservas[id];
+      const tot=estado.vagas[id.split('-').pop()], oc=estado.ocup[id]||0, res=estado.reservas[id];
       if(!res && tot-oc<=0){ estado.fila[id]=!estado.fila[id]; toast(estado.fila[id]?'Você entrou na fila de espera.':'Você saiu da fila.'); }
       else { estado.reservas[id]=!res; toast(estado.reservas[id]?'Vaga reservada!':'Reserva cancelada.'); }
       desenhaAulas();
@@ -787,7 +823,7 @@ function desenhaAulas(){
 }
 
 // ===== Treinos do aluno (igual ao app da Thaynara) =====
-const DIVS = () => treinosDe('AE');
+const DIVS = () => treinosDe(EU);
 estado.wt = { run:false, start:0, acc:0 }; estado.sets = {};
 const wtSec = () => estado.wt.acc + (estado.wt.run ? (Date.now()-estado.wt.start)/1000 : 0);
 const wtFmt = (s) => { s=Math.floor(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
@@ -796,7 +832,7 @@ function wtGo(){ if(estado.wt.run){ estado.wt.acc=wtSec(); estado.wt.run=false; 
 function wtZera(){ if(wtSec() && !confirm('Zerar o cronômetro do treino?')) return; estado.wt={run:false,start:0,acc:0}; desenhaTreino(); }
 function desenhaTreino(){
   const ds=DIVS(), letras=ordDiv(ds); if(!ds[estado.divAluno]) estado.divAluno=letras[0];
-  const L=estado.divAluno, t=ds[L], k=(i)=>L+'-'+i, c=pseCfgDe('AE');
+  const L=estado.divAluno, t=ds[L], k=(i)=>L+'-'+i, c=pseCfgDe(EU);
   let any=false;
   const exs = t.ex.map((e,i)=>{
     const dn=estado.log[k(i)]; if(dn) any=true; const ns=e.s||3, sets=estado.sets[k(i)]||[];
@@ -938,7 +974,7 @@ function mostraAbaFicha(){
   const ini=estado.alunoFicha;
   if(!ini || !ALUNOS.find(x=>x.ini===ini)) estado.abaFicha='v';
   const al=alunoDe(ini||'—'); $('#ficha-ini').textContent=String(al.ini).slice(0,2); $('#ficha-nome').textContent=al.nome;
-  $('#ficha-omni').textContent='Esforço no último treino (OMNI): ' + (ini==='AE' && estado.omni!=null ? estado.omni+' · '+omniTxt(estado.omni).toLowerCase() : 'sem registro ainda');
+  $('#ficha-omni').textContent='Esforço no último treino (OMNI): ' + (ini===EU && estado.omni!=null ? estado.omni+' · '+omniTxt(estado.omni).toLowerCase() : 'sem registro ainda');
   if(estado.abaFicha==='t') desenhaFicha();
   const I={v:'<path d="M3 11l9-8 9 8v10H3z"/>',n:'<path d="M9 4h6v3H9zM6 6h12v15H6z"/><path d="M9 12h6M9 16h4"/>',t:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',a:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',s:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',f:'<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/>',e:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
   I.d='<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
@@ -1106,6 +1142,8 @@ function renderEvol(el, ini){
 
 // ----- Fotos -----
 function renderFotos(el, ini){
+  if(sb && !FOTOS_OK[ini]){ FOTOS_OK[ini]=true; el.innerHTML='<div class="card"><span class="peq">Carregando fotos...</span></div>';
+    sb.from('fotos').select('data,frente,lado,costas').eq('aluno_id',ini).order('data').then(({data})=>{ estado.fotos[ini]=(data||[]); if(el.isConnected) renderFotos(el,ini); }); return; }
   const F=estado.fotos[ini]||(estado.fotos[ini]=[]);
   let ant=el.dataset.a, dep=el.dataset.d; if(F.length){ if(ant==null) ant=0; if(dep==null) dep=F.length-1; }
   const op=(sel)=>F.map((f,i)=>`<option value="${i}" ${+sel===i?'selected':''}>${dt(f.data)}</option>`).join('');
@@ -1116,10 +1154,14 @@ function renderFotos(el, ini){
       <button class="btn" data-salvar>Salvar fotos</button><span class="peq">As fotos ficam visíveis só para o aluno e os professores dele.</span></div>`;
   const sa=el.querySelector('#ft-a'), sd=el.querySelector('#ft-d');
   if(sa){ sa.onchange=()=>{ el.dataset.a=sa.value; renderFotos(el,ini); }; sd.onchange=()=>{ el.dataset.d=sd.value; renderFotos(el,ini); }; }
-  el.querySelector('[data-salvar]').onclick=()=>{
+  el.querySelector('[data-salvar]').onclick=async()=>{
     const novo={data:new Date().toISOString().slice(0,10)}; let n=0;
-    el.querySelectorAll('input[type=file]').forEach(i=>{ if(i.files[0]){ novo[i.dataset.p]=URL.createObjectURL(i.files[0]); n++; } });
-    if(!n) return toast('Escolha pelo menos uma foto.');
+    const arqs=[...el.querySelectorAll('input[type=file]')].filter(i=>i.files[0]);
+    if(!arqs.length) return toast('Escolha pelo menos uma foto.');
+    const bt=el.querySelector('[data-salvar]'); bt.disabled=true; bt.textContent='Enviando...';
+    for(const i of arqs){ novo[i.dataset.p]=await reduzImagem(i.files[0], 720); n++; }
+    const r = sb ? await sb.from('fotos').insert({ aluno_id:ini, data:novo.data, frente:novo.frente||null, lado:novo.lado||null, costas:novo.costas||null }) : {};
+    if(r.error){ bt.disabled=false; bt.textContent='Salvar fotos'; return toast('Não deu para salvar as fotos. Verifique a internet.'); }
     F.push(novo); delete el.dataset.a; delete el.dataset.d; renderFotos(el,ini); toast('Fotos salvas!');
   };
 }
@@ -1141,7 +1183,7 @@ function renderAnamnese(el, ini, editavel){
   el.querySelector('[data-salvar]').onclick=()=>{
     if(an.parq.some(v=>v===null)) return toast('Responda todas as 7 perguntas.');
     if(!$('#an-termo').checked) return toast('Marque o termo de veracidade para salvar.');
-    an.termo=true; an.data=new Date().toISOString().slice(0,10); { const al=ALUNOS.find(x=>x.ini===ini); if(al && al.tag==='Novo'){ al.info='Anamnese respondida · avaliação a agendar'; al.tag='Avaliar'; } } toast('Anamnese salva! Seu professor já pode ver.'); renderAnamnese(el,ini,true);
+    an.termo=true; an.data=new Date().toISOString().slice(0,10); { const al=ALUNOS.find(x=>x.ini===ini); if(al) al.anam=true; if(al && al.tag==='Novo'){ al.info='Anamnese respondida · avaliação a agendar'; al.tag='Avaliar'; } } toast('Anamnese salva! Seu professor já pode ver.'); renderAnamnese(el,ini,true);
   };
 }
 
@@ -1192,7 +1234,7 @@ function anivHTML(lista, titulo, quem){
 }
 function desenhaExtras(){
 
-  const cam=ALUNOS.find(a=>a.ini==='AE');
+  const cam=ALUNOS.find(a=>a.ini===EU);
 
   $('#prof-aniv').innerHTML = anivHTML(ALUNOS,'Aniversariantes','aluno');
   $('#g-aniv').innerHTML = anivHTML(FUNC,'Aniversários da equipe','profissional');
@@ -1217,10 +1259,12 @@ function desenhaVisaoGeral(){
   if(sel){ $('#pv-sel-t').textContent = 'Aluno selecionado: ' + sel.nome; desenhaFichaTopo(); desenhaResumoFicha(); }
 }
 function novoAluno(){
-  const n=prompt('Nome do novo aluno:'); if(!n) return;
-  const ini=n.trim().split(/\s+/).map(p=>p[0]).join('').slice(0,2).toUpperCase()+ALUNOS.length;
-  ALUNOS.push({ ini, nasc:'', sexo:'F', nome:n.trim(), info:'Cadastro novo · anamnese pendente', tag:'Novo', alerta:true });
-  abrirFicha(ALUNOS[ALUNOS.length-1]); toast('Aluno cadastrado! Peça para ele responder a anamnese.');
+  const n=prompt('Nome do novo aluno:'); if(!n || !n.trim()) return;
+  const em=(prompt('E-mail do aluno (opcional). Quando ele criar a conta com este e-mail, a ficha já aparece para ele:')||'').trim();
+  const ini=crypto.randomUUID();
+  ALUNOS.push({ ini, email:em, nasc:'', sexo:'F', nome:n.trim(), info:'Cadastro novo · anamnese pendente', tag:'Novo', alerta:true });
+  estado.dados[ini]={ nome:n.trim(), email:em, desde:new Date().toISOString().slice(0,10) };
+  abrirFicha(ALUNOS[ALUNOS.length-1]); toast('Aluno cadastrado! Peça para ele criar a conta com o mesmo e-mail.');
 }
 function desenhaDadosAluno(){
   const a=alunoDe(estado.alunoFicha);
@@ -1261,7 +1305,7 @@ function desenhaFin(){
   $('#fin-lista').querySelectorAll('[data-esv]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.esv, f=FIN[i], v=num($(`#fin-lista [data-ev="${i}"]`).value), d=$(`#fin-lista [data-evc="${i}"]`).value, mo=$(`#fin-lista [data-em="${i}"]`).value.trim();
     if(!(v>0) || !d) return toast('Informe valor e vencimento.');
     f.valor=Math.round(v*100)/100; f.venc=d; if(mo) f.obs=mo; toast('Mensalidade de '+f.nome+' atualizada.'); desenhaFin(); });
-  $('#fin-lista').querySelectorAll('[data-vc]').forEach(b=>b.onclick=()=>{ const f=FIN[+b.dataset.vc]; $('#cert-t').textContent='Comprovante · '+f.nome; $('#cert-corpo').innerHTML = f.comp.tipo.startsWith('image/')?`<img src="${f.comp.url}" alt="Comprovante de ${esc(f.nome)}" style="width:100%;border-radius:12px">`:`<a class="btn" href="${f.comp.url}" target="_blank" rel="noopener">Abrir PDF do comprovante</a>`; $('#modal-cert').classList.add('on'); });
+  $('#fin-lista').querySelectorAll('[data-vc]').forEach(b=>b.onclick=()=>{ const f=FIN[+b.dataset.vc]; $('#cert-t').textContent='Comprovante · '+f.nome; $('#cert-corpo').innerHTML = f.comp.tipo.startsWith('image/')?`<img src="${f.comp.url}" alt="Comprovante de ${esc(f.nome)}" style="width:100%;border-radius:12px">`:`<button class="btn" onclick="abrePdf(FIN[${+b.dataset.vc}].comp.url)">Abrir PDF do comprovante</button>`; $('#modal-cert').classList.add('on'); });
   $('#fin-lista').querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ const f=FIN[+b.dataset.pg];
     if(!confirm(`Registrar o pagamento de ${brl(f.valor)} de ${f.nome}?`)) return;
     const meses=f.meses||{Mensal:1,Trimestral:3,Semestral:6,Anual:12}[f.plano]||1; const v=new Date(f.venc+'T12:00'); v.setMonth(v.getMonth()+meses); f.novo=false;
@@ -1358,7 +1402,7 @@ function renderPagamento(el, ini){
   if(q('#pg-chave')) q('#pg-chave').onclick=()=>copiar(r.chave,'Chave Pix copiada!');
   if(q('#pg-ted')) q('#pg-ted').onclick=()=>copiar(`${r.banco} · Ag ${r.agencia} · Conta ${r.conta} · ${r.titular} · ${r.doc}`,'Dados da conta copiados!');
   el.querySelectorAll('[data-esc]').forEach(b=>b.onclick=()=>escolherPlano(ini,b.dataset.esc,el));
-  if(q('#pg-env')) q('#pg-env').onclick=()=>{ const a=q('#pg-arq').files[0]; if(!a) return toast('Escolha a foto ou o PDF do comprovante.'); f.comp={ url:URL.createObjectURL(a), tipo:a.type, forma:(estado.metodos.find(x=>x.id===estado.formaPg)||{nome:'Pix'}).nome }; toast('Comprovante enviado! A gestão vai conferir.'); renderPagamento(el,ini); };
+  if(q('#pg-env')) q('#pg-env').onclick=async()=>{ const a=q('#pg-arq').files[0]; if(!a) return toast('Escolha a foto ou o PDF do comprovante.'); const ar=await arquivoParaSalvar(a); if(!ar) return toast('Arquivo grande demais. Envie uma foto ou um PDF de até 3 MB.'); f.comp={ url:ar.url, tipo:ar.tipo, forma:(estado.metodos.find(x=>x.id===estado.formaPg)||{nome:'Pix'}).nome }; toast('Comprovante enviado! A gestão vai conferir.'); renderPagamento(el,ini); };
 }
 
 
@@ -1400,10 +1444,12 @@ $('#np-form').onsubmit=(e)=>{
   if(falta.length) return toast('Preencha: '+falta.join(', ')+'.');
   const ini=v.nome.split(/\s+/).map(p=>p[0]).join('').slice(0,2).toUpperCase();
   const end=[v.rua&&(v.rua+(v.num?', '+v.num:'')), v.bairro, v.cidade&&(v.cidade+(v.uf?'/'+v.uf:''))].filter(Boolean).join(' · ') || '—';
-  FUNC.unshift({ ini, nome:v.nome, cargo:v.cargo, cpf:v.cpf||'—', nasc:v.nasc, tel:v.tel, email:v.email, end, emerg:[v.eNome,v.eTel].filter(Boolean).join(' · ')||'—',
+  if(FUNC.some(f=>(f.email||'').toLowerCase()===v.email.toLowerCase()) || ALUNOS.some(a=>(a.email||'').toLowerCase()===v.email.toLowerCase())) return toast('Já existe um cadastro com este e-mail.');
+  const nid=crypto.randomUUID(); if(v.sbvArq) CERT_PEND[nid]=v.sbvArq;
+  FUNC.unshift({ id:nid, novo:true, ini, nome:v.nome, cargo:v.cargo, cpf:v.cpf||'—', nasc:v.nasc, tel:v.tel, email:v.email, end, emerg:[v.eNome,v.eTel].filter(Boolean).join(' · ')||'—',
     conselho:cons, cref: cons ? v.cref+(v.regiao.startsWith('1ª')?'/RJ':'') : '—', formacao:v.formacao||'—', crefOk: cons ? $('#np-crefok').checked : true, sbv:v.sbv||'',
-    arquivo: v.sbvArq ? { url:URL.createObjectURL(v.sbvArq), tipo:v.sbvArq.type, nome:v.sbvArq.name } : null, status:'ativo' });
-  toast(v.nome+' cadastrado(a) como '+v.cargo.toLowerCase()+'. Convite enviado para '+v.email+'.'); ir('gestor');
+    arquivo: v.sbvArq ? { tipo:v.sbvArq.type, nome:v.sbvArq.name } : null, status:'ativo' });
+  toast(v.nome+' cadastrado(a). Para entrar no app, ele(a) cria a conta com o e-mail '+v.email+' e já entra liberado(a).'); ir('gestor');
 };
 
 
@@ -1464,12 +1510,12 @@ function escolherPlano(ini, pid, el){
 
 // ===== Aluno cadastrado aparece para professores e gestão =====
 const iniNome=(a)=>esc((a.nome||'').trim().split(/\s+/).filter(Boolean).map((p,i,arr)=>i===0||i===arr.length-1?p[0]:'').join('').slice(0,2).toUpperCase()||a.ini.replace(/\d+$/,''));
-function registraAluno(){
+function registraAluno_antigo(){
   const ins=$('#form-cad').querySelectorAll('input'); const nome=(ins[0].value||'').trim()||'Aluno novo';
   const hoje=new Date().toISOString().slice(0,10);
-  let a=ALUNOS.find(x=>x.ini==='AE');
-  if(!a){ a={ ini:'AE', nasc:'', sexo:'F', nome, info:'Cadastro novo · anamnese pendente', tag:'Novo', alerta:true }; ALUNOS.unshift(a); }
-  a.nome=nome; const d=estado.dados.AE||(estado.dados.AE={});
+  let a=ALUNOS.find(x=>x.ini===EU);
+  if(!a){ a={ ini:EU, nasc:'', sexo:'F', nome, info:'Cadastro novo · anamnese pendente', tag:'Novo', alerta:true }; ALUNOS.unshift(a); }
+  a.nome=nome; const d=estado.dados[EU]||(estado.dados[EU]={});
   Object.assign(d,{ nome, email:ins[1].value.trim(), whats:ins[2].value.trim(), desde:d.desde||hoje });
 }
 function garanteAluno(ini){ if(!ALUNOS.find(x=>x.ini===ini)){ const d=estado.dados[ini]||{}; ALUNOS.unshift({ ini, nasc:'', sexo:'F', nome:d.nome||'Aluno', info:'Cadastro novo · anamnese pendente', tag:'Novo', alerta:true }); } return ALUNOS.find(x=>x.ini===ini); }
@@ -1478,7 +1524,7 @@ function desenhaGAlunos(){
   const q=($('#ga-busca').value||'').toLowerCase();
   $('#ga-sub').textContent = ALUNOS.length ? ALUNOS.length+' aluno(s) cadastrado(s)' : '';
   const L=ALUNOS.filter(a=>a.nome.toLowerCase().includes(q));
-  $('#ga-lista').innerHTML = L.map(a=>{ const d=estado.dados[a.ini]||{}, f=FIN.find(x=>x.ini===a.ini), st=f?finStatus(f):null, anam=!!(estado.anamnese[a.ini]||{}).data;
+  $('#ga-lista').innerHTML = L.map(a=>{ const d=estado.dados[a.ini]||{}, f=FIN.find(x=>x.ini===a.ini), st=f?finStatus(f):null, anam=!!(a.anam || (estado.anamnese[a.ini]||{}).data);
     const tag = !f ? '<span class="st aviso">Sem plano</span>' : `<span class="st ${st.cls}">${st.cls==='ok'?'Em dia':esc(st.txt)}</span>`;
     return `<details class="card" style="padding:12px"><summary class="linha" style="list-style:none;cursor:pointer"><span class="avatar">${iniNome(a)}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(a.nome)}</span><span class="peq">${f?esc(f.plano)+' · ':''}${anam?'anamnese respondida':'anamnese pendente'}</span></span>${tag}</summary>
       <table style="margin-top:8px"><tbody>
@@ -1491,6 +1537,155 @@ function desenhaGAlunos(){
       ${d.whats?`<a class="btn-linha" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px;border-style:solid" target="_blank" rel="noopener" href="https://wa.me/55${d.whats.replace(/\D/g,'')}">Chamar no WhatsApp</a>`:''}
     </details>`; }).join('') || '<div class="card"><b>Nenhum aluno cadastrado ainda</b><span class="peq">Quando um aluno criar a conta no app, ou um professor cadastrar um aluno, ele aparece aqui.</span></div>';
 }
+
+// ===== Nuvem (Supabase): login, salvar e carregar =====
+const SB_URL='https://mqgbifrmvfbtagrquqfr.supabase.co', SB_KEY='sb_publishable_sVROIvVI-AsDnbX7wdqi8Q_XNmssnWq';
+const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+let ULT={}, SRV_PERFIS=new Set(), SYNC_T=null, SYNC_RODANDO=false, SYNC_DE_NOVO=false, CERT_PEND={}, FOTOS_OK={}, CARREGADO_EM=0, AVISO_ERRO=0;
+const ALDEF={ nasc:'', sexo:'F', info:'Cadastro novo · anamnese pendente', tag:'Novo', alerta:true };
+const iniciais=(n)=>(n||'?').trim().split(/\s+/).filter(Boolean).map((x,i,a)=>i===0||i===a.length-1?x[0]:'').join('').slice(0,2).toUpperCase();
+function alunoDoPerfil(p){ const al=(p.dados||{}).al||{}; return Object.assign({}, ALDEF, al, { ini:p.id, nome:p.nome||'Aluno', email:p.email||'', conta:!!p.user_id }); }
+function funcDoPerfil(p){ const g=p.papel==='gestor', f=(p.dados||{}).func||{};
+  return Object.assign({ cargo:g?'Gestão / administrativo':'Professor (cadastro novo)', cpf:'—', nasc:'', tel:'—', end:'—', emerg:'—', conselho:g?'':'CREF', cref:'—', formacao:'—', crefOk:g, sbv:'', arquivo:null }, f,
+    { id:p.id, papel:p.papel, ini:iniciais(p.nome), nome:p.nome||'Profissional', email:p.email||'', status:p.status, conta:!!p.user_id }); }
+function snapAluno(a){ const { ini, nome, email, conta, ...al } = a; return { nome, email, dados:{ al, pessoais: estado.dados[ini]||{} } }; }
+function snapFunc(f){ const { id, papel, ini, nome, email, status, conta, novo, ...func } = f; if(func.arquivo) func.arquivo={ nome:func.arquivo.nome, tipo:func.arquivo.tipo }; return { nome, email, status, dados:{ func } }; }
+const FICHA_K=['treinos','pseCfg','pseLog','anamnese','sessoes','agenda'];
+function snapFicha(id){ const o={}; FICHA_K.forEach(k=>{ if(estado[k][id]!==undefined) o[k]=estado[k][id]; }); if(AV[id]) o.av=AV[id]; return o; }
+function aplicaFicha(id,d){ if(!d) return; FICHA_K.forEach(k=>{ if(d[k]!==undefined) estado[k][id]=d[k]; }); if(d.av) AV[id]=d.av; }
+function snapConfig(){ return { planos:estado.planos, metodos:estado.metodos, receb:estado.receb, aulas:{ vagas:estado.vagas, fechadas:estado.fechadas } }; }
+
+async function carregar(){
+  const { data:{ user } } = await sb.auth.getUser(); if(!user) return null;
+  const { data:me, error } = await sb.from('perfis').select('*').eq('user_id', user.id).maybeSingle();
+  if(error) throw error; if(!me) return null;
+  MEU=me; estado.perfil=me.papel; EU = me.papel==='aluno' ? me.id : null;
+  ALUNOS.length=0; FUNC.length=0; FIN.length=0; ULT={}; SRV_PERFIS=new Set();
+  if(me.status!=='ativo'){ FUNC.push(funcDoPerfil(me)); SRV_PERFIS.add(me.id); return me; }
+  const cfg=(await sb.from('config').select('chave,valor')).data||[];
+  cfg.forEach(c=>{ const v=c.valor;
+    if(c.chave==='planos' && Array.isArray(v)) estado.planos=v;
+    if(c.chave==='metodos' && Array.isArray(v) && v.length) estado.metodos=v;
+    if(c.chave==='receb' && v) Object.assign(estado.receb, v);
+    if(c.chave==='aulas' && v){ Object.assign(estado.vagas, v.vagas||{}); estado.fechadas=v.fechadas||{}; } });
+  const perfis = me.papel==='aluno' ? [me] : ((await sb.from('perfis').select('*').order('nome')).data||[]);
+  perfis.forEach(p=>{ SRV_PERFIS.add(p.id);
+    if(p.papel==='aluno'){ ALUNOS.push(alunoDoPerfil(p)); estado.dados[p.id]=(p.dados||{}).pessoais||{ nome:p.nome, email:p.email }; }
+    else FUNC.push(funcDoPerfil(p)); });
+  if(me.papel!=='gestor'){ let q=sb.from('fichas').select('aluno_id,dados'); if(EU) q=q.eq('aluno_id',EU); ((await q).data||[]).forEach(r=>aplicaFicha(r.aluno_id, r.dados)); }
+  if(me.papel!=='prof'){ ((await sb.from('financeiro').select('aluno_id,dados')).data||[]).forEach(r=>FIN.push(Object.assign({}, r.dados, { ini:r.aluno_id }))); }
+  await carregaAulas();
+  FOTOS_OK={}; marcaTudoSalvo(); CARREGADO_EM=Date.now();
+  return me;
+}
+async function carregaAulas(){
+  const { data } = await sb.rpc('ocupacao');
+  const minhas = EU ? ((await sb.from('reservas').select('aula_id').eq('aluno_id',EU)).data||[]) : [];
+  estado.reservas={}; minhas.forEach(r=>estado.reservas[r.aula_id]=true);
+  estado.ocup={}; (data||[]).forEach(r=>estado.ocup[r.aula_id]=Number(r.total)-(estado.reservas[r.aula_id]?1:0));
+  ULT.reservas=JSON.stringify(estado.reservas);
+}
+function entidades(){
+  const L=[], p=MEU&&MEU.status==='ativo'&&MEU.papel; if(!p) return L;
+  const vis = p==='aluno' ? ALUNOS.filter(a=>a.ini===EU) : ALUNOS;
+  vis.forEach(a=>{ L.push(['perfil:'+a.ini, snapAluno(a), 'aluno', a]); if(p!=='gestor') L.push(['ficha:'+a.ini, snapFicha(a.ini), 'ficha', a]); });
+  FUNC.forEach(f=>{ if(p==='gestor' || f.id===MEU.id) L.push(['perfil:'+f.id, snapFunc(f), 'func', f]); });
+  if(p!=='prof') FIN.forEach(f=>{ if(p==='gestor' || f.ini===EU) L.push(['fin:'+f.ini, f, 'fin', f]); });
+  const c=snapConfig();
+  if(p==='gestor') ['planos','metodos','receb','aulas'].forEach(k=>L.push(['cfg:'+k, c[k], 'cfg', k]));
+  if(p==='prof') L.push(['cfg:aulas', c.aulas, 'cfg', 'aulas']);
+  return L;
+}
+function marcaTudoSalvo(){ entidades().forEach(([k,v])=>{ ULT[k]=JSON.stringify(v); }); }
+async function salvarAgora(){
+  if(!sb || !MEU) return;
+  if(SYNC_RODANDO){ SYNC_DE_NOVO=true; return; }
+  SYNC_RODANDO=true; let erro=false;
+  try{
+    const L=entidades(), vistos=new Set(), peso=(t)=>t==='aluno'||t==='func'?0:1;
+    L.sort((x,y)=>peso(x[2])-peso(y[2]));
+    for(const [k,v,tipo,obj] of L){
+      vistos.add(k); const j=JSON.stringify(v); if(ULT[k]===j) continue;
+      let r={};
+      if(tipo==='aluno' || tipo==='func'){
+        const id = tipo==='aluno' ? obj.ini : obj.id;
+        if(!SRV_PERFIS.has(id)){
+          r = await sb.from('perfis').insert({ id, papel: tipo==='aluno'?'aluno':(obj.papel||'prof'), email: v.email||null, nome:v.nome, status:v.status||'ativo', dados:v.dados });
+          if(!r.error){ SRV_PERFIS.add(id); obj.novo=false; }
+        } else {
+          const up={ nome:v.nome, dados:v.dados }; if(MEU.papel==='gestor' && tipo==='func') up.status=v.status;
+          r = await sb.from('perfis').update(up).eq('id', id);
+        }
+        if(!r.error && CERT_PEND[id]){ const a=CERT_PEND[id]; delete CERT_PEND[id]; await enviaCertificado(id, a); }
+      }
+      if(tipo==='ficha') r = await sb.from('fichas').upsert({ aluno_id:obj.ini, dados:v, atualizado_em:new Date().toISOString() });
+      if(tipo==='fin') r = await sb.from('financeiro').upsert({ aluno_id:obj.ini, dados:v });
+      if(tipo==='cfg') r = await sb.from('config').upsert({ chave:obj, valor:v, atualizado_em:new Date().toISOString() });
+      if(r.error){ erro=true; console.warn('Não salvou', k, r.error); } else ULT[k]=j;
+    }
+    if(MEU.papel==='gestor') for(const k of Object.keys(ULT)){
+      if(vistos.has(k) || !k.includes(':')) continue; const [t,id]=k.split(':'); let r={};
+      if(t==='perfil') r = await sb.from('perfis').delete().eq('id', id);
+      if(t==='fin') r = await sb.from('financeiro').delete().eq('aluno_id', id);
+      if(!r.error){ delete ULT[k]; SRV_PERFIS.delete(id); } else erro=true;
+    }
+    if(EU){ const j=JSON.stringify(estado.reservas);
+      if(ULT.reservas!==j){ const antes=JSON.parse(ULT.reservas||'{}');
+        for(const id of Object.keys(estado.reservas)) if(estado.reservas[id] && !antes[id]){ const r=await sb.from('reservas').insert({ aula_id:id, aluno_id:EU }); if(r.error && r.error.code!=='23505') erro=true; }
+        for(const id of Object.keys(antes)) if(antes[id] && !estado.reservas[id]) await sb.from('reservas').delete().eq('aula_id',id).eq('aluno_id',EU);
+        ULT.reservas=j; } }
+  } catch(e){ erro=true; console.warn(e); }
+  finally { SYNC_RODANDO=false; }
+  if(erro && Date.now()-AVISO_ERRO>60000){ AVISO_ERRO=Date.now(); toast('Sem conexão: tentaremos salvar de novo em instantes.'); }
+  if(SYNC_DE_NOVO){ SYNC_DE_NOVO=false; agendaSync(); }
+}
+function agendaSync(){ clearTimeout(SYNC_T); SYNC_T=setTimeout(salvarAgora, 1200); }
+['click','change'].forEach(ev=>document.addEventListener(ev, ()=>{ if(MEU) agendaSync(); }, true));
+setInterval(()=>{ if(MEU) salvarAgora(); }, 20000);
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && MEU) salvarAgora(); });
+let ATUALIZANDO=false;
+async function atualizaSeVelho(id){
+  if(!MEU || ATUALIZANDO || MEU.papel==='aluno' || Date.now()-CARREGADO_EM<30000) return;
+  ATUALIZANDO=true;
+  try{ await salvarAgora(); await carregar(); const ativa=document.querySelector('.tela.ativa'); if(ativa && ativa.id===id){ ir(id); if(id==='ficha') mostraAbaFicha(); } }
+  catch(e){ console.warn(e); } finally { ATUALIZANDO=false; }
+}
+
+function reduzImagem(arq, max=720){ return new Promise((res)=>{ const img=new Image();
+  img.onload=()=>{ const k=Math.min(1, max/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(img.src); res(c.toDataURL('image/jpeg',0.72)); };
+  img.onerror=()=>res(''); img.src=URL.createObjectURL(arq); }); }
+const lerArquivo=(arq)=>new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.onerror=()=>r(''); fr.readAsDataURL(arq); });
+async function arquivoParaSalvar(arq){ if((arq.type||'').startsWith('image/')) return { url:await reduzImagem(arq,1400), tipo:'image/jpeg', nome:arq.name }; if(arq.size>3e6) return null; return { url:await lerArquivo(arq), tipo:arq.type||'application/pdf', nome:arq.name }; }
+async function enviaCertificado(id, arq){
+  if(!sb || !arq) return false; const a=await arquivoParaSalvar(arq); if(!a || !a.url) return false;
+  const { error } = await sb.from('certificados').upsert({ perfil_id:id, nome:a.nome, tipo:a.tipo, conteudo:a.url }); return !error; }
+function abrePdf(u){ fetch(u).then(r=>r.blob()).then(b=>window.open(URL.createObjectURL(b),'_blank')).catch(()=>toast('Não deu para abrir o PDF.')); }
+
+async function entrarNoApp(op={}){
+  toast('Carregando seus dados...');
+  let me=null; try{ me=await carregar(); }catch(e){ console.warn(e); return toast('Sem conexão com o servidor. Verifique a internet e tente de novo.'); }
+  if(!me){ await sb.auth.signOut(); return toast('Não encontramos seu cadastro na academia. Fale com a gestão.'); }
+  if(op.arq && me.papel!=='aluno') await enviaCertificado(me.id, op.arq);
+  if(me.status==='bloqueado'){ await sb.auth.signOut(); MEU=null; return toast('Seu acesso foi bloqueado pela gestão da academia.'); }
+  $('#toast').classList.remove('on');
+  if(me.status==='pendente'){
+    $('#pendente h1').textContent = op.novo ? 'Cadastro enviado!' : 'Cadastro em análise';
+    $('#pendente .sub').textContent = 'O gestor da academia vai conferir seu CREF e seu certificado de Suporte Básico de Vida. Quando aprovar, é só entrar de novo.';
+    const b=$('#pendente button'); b.textContent='Sair'; b.onclick=sair; return ir('pendente'); }
+  if(me.papel==='aluno'){ ir('inicio'); if(op.novo){ toast('Conta criada! Agora complete sua anamnese.'); goAl('a'); } else { estado.alAtivo='h'; desenhaRailAluno(); } }
+  else if(me.papel==='prof'){ $('#prof-nome').textContent=me.nome||'Professor'; $('#prof-ola').textContent='Olá, '+((me.nome||'Professor').split(' ')[0]); ir('ficha'); estado.abaFicha='v'; mostraAbaFicha(); }
+  else ir('gestor');
+}
+async function novaSenha(){ const s=prompt('Digite a nova senha (mínimo 6 caracteres):'); if(!s || s.length<6) return toast('Senha não alterada.');
+  const { error } = await sb.auth.updateUser({ password:s }); toast(error ? 'Não deu para trocar a senha. Peça um novo link.' : 'Senha alterada!'); }
+async function boot(){
+  if(!sb) return toast('Sem conexão com o servidor. Verifique a internet.');
+  sb.auth.onAuthStateChange((ev)=>{ if(ev==='PASSWORD_RECOVERY') setTimeout(novaSenha, 300); });
+  sb.rpc('existe_gestor').then(({ data })=>{ const b=$('#cad-gestor'); if(b) b.hidden = data!==false; $('[data-perfil=cad]').style.gridTemplateColumns = data===false ? 'repeat(3,1fr)' : ''; });
+  const { data:{ session } } = await sb.auth.getSession();
+  if(session) await entrarNoApp(); else ir(location.hash==='#cadastro' ? 'cadastro' : 'login');
+}
+window.addEventListener('load', boot);
 
 // ===== Gestor =====
 const dt = (iso) => iso ? iso.split('-').reverse().join('/') : '—';
@@ -1533,6 +1728,7 @@ function abrirFunc(i){
   $('#f-acoes').innerHTML = A.map(([c,t,a])=>`<button class="${c}" data-a="${a}">${t}</button>`).join('');
   $('#f-acoes').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     const a=b.dataset.a;
+    if(MEU && f.id===MEU.id && a!=='aprovar') return toast('Você não pode bloquear ou excluir a sua própria conta.');
     if(a==='aprovar'){ if(!f.crefOk) return toast('Marque o registro profissional como conferido antes de aprovar.'); f.status='ativo'; f.cargo=f.cargo.replace(' (cadastro novo)',''); toast('Acesso liberado para '+f.nome+'.'); }
     if(a==='recusar'){ FUNC.splice(FUNC.indexOf(f),1); toast('Cadastro recusado.'); return ir('gestor'); }
     if(a==='excluir'){ if(!confirm('Excluir '+f.nome+'? O cadastro, o CREF e o certificado serão apagados e não dá para desfazer. Os alunos e treinos dele continuam na academia.')) return; FUNC.splice(FUNC.indexOf(f),1); toast(f.nome+' foi excluído.'); return ir('gestor'); }
@@ -1541,10 +1737,13 @@ function abrirFunc(i){
   });
   ir('func');
 }
-function verCertificado(){
+async function verCertificado(){
   const f=funcAtual; let h;
+  if(sb && f.id && f.arquivo && !f.arquivo.url){ $('#cert-corpo').innerHTML='<span class="peq">Carregando certificado...</span>'; $('#modal-cert').classList.add('on');
+    const { data } = await sb.from('certificados').select('conteudo,tipo,nome').eq('perfil_id',f.id).maybeSingle();
+    if(data) f.arquivo={ url:data.conteudo, tipo:data.tipo||'', nome:data.nome||'certificado' }; else f.arquivo=null; }
   if(f.arquivo && f.arquivo.tipo.startsWith('image/')) h=`<img src="${f.arquivo.url}" alt="Certificado enviado por ${esc(f.nome)}" style="width:100%;border-radius:12px">`;
-  else if(f.arquivo) h=`<a class="btn" href="${f.arquivo.url}" target="_blank" rel="noopener">Abrir PDF enviado</a>`;
+  else if(f.arquivo) h=`<button class="btn" onclick="abrePdf(funcAtual.arquivo.url)">Abrir PDF enviado</button>`;
   else h='<div class="banner aviso"><b>Nenhum certificado enviado</b><span>Peça para o profissional enviar a foto ou o PDF do certificado de SBV pelo perfil dele.</span></div>';
   $('#cert-corpo').innerHTML = h + `<span class="peq">Validade considerada no app: ${SBV_ANOS} anos (até ${sbvStatus(f).val}).</span>`;
   $('#modal-cert').classList.add('on');
@@ -1552,17 +1751,17 @@ function verCertificado(){
 
 // ===== Perfil do professor =====
 function desenhaPerfil(){
-  const f=FUNC.find(x=>x.ini==='PE'); if(!f){ $('#perfil-dados').innerHTML='<span>Seu cadastro completo é feito pela gestão da academia.</span>'; $('#perfil-cref').innerHTML=''; $('#perfil-sbv').innerHTML=''; $('#perfil-sbv-st').innerHTML=''; return; } const s=sbvStatus(f);
+  const f=FUNC.find(x=>MEU && x.id===MEU.id); if(!f){ $('#perfil-dados').innerHTML='<span>Seu cadastro completo é feito pela gestão da academia.</span>'; $('#perfil-cref').innerHTML=''; $('#perfil-sbv').innerHTML=''; $('#perfil-sbv-st').innerHTML=''; return; } const s=sbvStatus(f);
   $('#perfil-dados').innerHTML = [['CPF',f.cpf],['Nascimento',dt(f.nasc)],['WhatsApp',f.tel],['E-mail',f.email],['Endereço',f.end],['Emergência',f.emerg]].map(([a,b])=>`<span>${a}</span><span>${esc(b)}</span>`).join('');
   $('#perfil-cref').innerHTML = `<span>Número</span><span>${esc(f.cref)}</span><span>Formação</span><span>${esc(f.formacao)}</span>`;
   $('#perfil-sbv-st').innerHTML = `<span class="st ${s.cls}">${s.txt}</span>`;
   $('#perfil-sbv').innerHTML = `<span>Conclusão</span><span>${dt(f.sbv)}</span><span>Válido até</span><span class="${s.cls}-txt" style="font-weight:600">${s.val}</span>`;
 }
 function atualizaSBV(){
-  const f=FUNC.find(x=>x.ini==='PE'), d=$('#perfil-data').value, arq=$('#perfil-arq').files[0];
+  const f=FUNC.find(x=>MEU && x.id===MEU.id), d=$('#perfil-data').value, arq=$('#perfil-arq').files[0];
   if(!d || !arq) return toast('Escolha o arquivo do certificado e a data de conclusão.');
-  f.sbv=d; f.arquivo={url:URL.createObjectURL(arq), tipo:arq.type, nome:arq.name};
-  desenhaPerfil(); toast('Certificado enviado. O gestor vai conferir.');
+  f.sbv=d; f.arquivo={tipo:arq.type, nome:arq.name};
+  enviaCertificado(f.id, arq).then(ok=>{ desenhaPerfil(); toast(ok?'Certificado enviado. O gestor vai conferir.':'Não deu para enviar o arquivo. Tente uma foto menor.'); });
 }
 
 // ===== Cálculos =====
@@ -1620,7 +1819,7 @@ const somaHTML = (t) => { const dom=Object.entries(t).sort((a,b)=>b[1]-a[1])[0][
 // Avaliação do aluno
 estado.abaAl='resumo';
 function desenhaAvaliacaoAluno(){
-  const H=AV.AE||[], u=H[H.length-1], p=H[H.length-2];
+  const H=AV[EU]||[], u=H[H.length-1], p=H[H.length-2];
   $('#al-ult').textContent = u ? 'Última: '+dt(u.data) : 'Nenhuma avaliação ainda';
   if(!u) $('#al-res').innerHTML = '<div class="card"><b>Você ainda não tem avaliação física</b><span class="peq">Marque com seu professor. Depois da primeira avaliação, seus resultados aparecem aqui.</span></div>';
   else {
@@ -1637,14 +1836,14 @@ function desenhaAvaliacaoAluno(){
       </div>
       ${so?`<div class="card"><div class="entre"><h3>Somatotipo</h3><span class="peq">Heath-Carter</span></div><div class="linha" style="gap:6px;align-items:stretch">${somaHTML(so)}</div><span style="font-weight:600;text-align:center">${somaNome(so)}</span></div>`:''}`;
   }
-  $('#al-agenda').innerHTML = agendaHTML('AE'); $('#al-atencao').innerHTML = atencaoHTML('AE');
+  $('#al-agenda').innerHTML = agendaHTML(EU); $('#al-atencao').innerHTML = atencaoHTML(EU);
 
   const P={resumo:'#al-p-resumo',evol:'#al-p-evol',fotos:'#al-p-fotos',anam:'#al-p-anam'};
   estado.abaAl='resumo'; $('#al-abas').hidden=true;
   Object.entries(P).forEach(([k,sel])=>$(sel).hidden = k!==estado.abaAl);
-  if(estado.abaAl==='evol') renderEvol($('#al-p-evol'),'AE');
-  if(estado.abaAl==='fotos') renderFotos($('#al-p-fotos'),'AE');
-  if(estado.abaAl==='anam') renderAnamnese($('#al-p-anam'),'AE',true);
+  if(estado.abaAl==='evol') renderEvol($('#al-p-evol'),EU);
+  if(estado.abaAl==='fotos') renderFotos($('#al-p-fotos'),EU);
+  if(estado.abaAl==='anam') renderAnamnese($('#al-p-anam'),EU,true);
 }
 
 // Formulário do professor
@@ -1708,8 +1907,6 @@ function bip(){ try{ const c=new (window.AudioContext||window.webkitAudioContext
 
 // ===== Início do app =====
 desenhaExtras(); desenhaSemana(); desenhaAulas(); desenhaTreino(); desenhaAlunos(); desenhaAvaliacaoAluno(); desenhaCamposAv();
-const h=location.hash.slice(1);
-if(['cadastro'].includes(h)) ir(h);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
