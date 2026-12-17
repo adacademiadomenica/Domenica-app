@@ -412,6 +412,7 @@ th+th,td+td{padding-left:10px}
     <label class="campo">Buscar aluno<input type="search" id="fin-busca" placeholder="Nome do aluno"></label>
     <div class="chips" id="fin-filtro"></div>
     <div id="fin-lista" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="card" id="fin-planos"></div>
     <div class="card" id="fin-metodos"></div>
     <div class="card" id="fin-receb"></div>
   </div>
@@ -555,10 +556,10 @@ const FUNC = [];
 const ALUNOS = [];
 
 const CAMPOS_AV = [
-  ['Sinais vitais', [['pas','PA sistólica (mmHg)','124'],['pad','PA diastólica (mmHg)','82'],['fc','FC repouso (bpm)','68']]],
-  ['Medidas', [['peso','Peso (kg)','78,4'],['alt','Altura (cm)','176'],['cint','Cintura (cm)','86'],['quad','Quadril (cm)','98'],['braco','Braço contraído (cm)','35'],['pant','Panturrilha (cm)','38']]],
-  ['Dobras cutâneas (mm)', [['dtri','Tríceps','10'],['dsub','Subescapular','14'],['dsup','Supraespinhal','12'],['dpan','Panturrilha medial','8']]],
-  ['Diâmetros ósseos (cm)', [['dum','Úmero','7,0'],['dfe','Fêmur','9,8']]]
+  ['Sinais vitais', [['pas','PA sistólica (mmHg)','120'],['pad','PA diastólica (mmHg)','80'],['fc','FC repouso (bpm)','70'],['hgt','Glicemia capilar – HGT (mg/dL)','95']]],
+  ['Medidas', [['peso','Peso (kg)','70,0'],['alt','Altura (cm)','170'],['cint','Cintura (cm)','80'],['quad','Quadril (cm)','95'],['braco','Braço contraído (cm)','30'],['pant','Panturrilha (cm)','36']]],
+  ['Dobras cutâneas (mm)', [['dtri','Tríceps','12'],['dsub','Subescapular','14'],['dsup','Supraespinhal','12'],['dpan','Panturrilha medial','10']]],
+  ['Diâmetros ósseos (cm)', [['dum','Úmero','6,5'],['dfe','Fêmur','9,0']]]
 ];
 const OMNI_TXT = {0:'Extremamente fácil',2:'Fácil',4:'Um pouco fácil',6:'Um pouco difícil',8:'Difícil',10:'Extremamente difícil'};
 const OMNI_COR = ['#7BD88F','#93DB86','#ABDE7D','#C3E074','#DBE26B','#F3E462','#F7C653','#F7A645','#F48538','#EE612C','#E63B22'];
@@ -583,7 +584,7 @@ function ir(id){
   $('#nav-aluno').hidden=true; $('#nav-prof').hidden=!prof; $('#nav-gestor').hidden=!gest;
   desenhaExtras();
   if(id==='gestor') desenhaGestor();
-  if(id==='fin'){ desenhaFin(); desenhaMetodos(); desenhaReceb(); }
+  if(id==='fin'){ desenhaFin(); desenhaPlanos(); desenhaMetodos(); desenhaReceb(); }
   if(id==='perfil') desenhaPerfil();
   if(id==='treino') desenhaTreino();
   if(id==='avaliacao') desenhaAvaliacaoAluno();
@@ -827,7 +828,7 @@ function finalizar(){}
 function desenhaAlunos(){
   const q=($('#busca').value||'').toLowerCase();
   const f=estado.filtroAl||'todos';
-  $('#lista-alunos').innerHTML = ALUNOS.filter(a=>a.nome.toLowerCase().includes(q) && (f!=='saude'||alertaSaude(a.ini)) && (f!=='aniv'||diasAteAniv(a.nasc)<=30)).map((a,i)=>`<button class="aluno" data-i="${ALUNOS.indexOf(a)}"><span class="avatar">${a.ini}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${a.nome}${(estado.anamnese[a.ini]||{}).doencas?' <span class="pill cron">Doença crônica</span>':''}</span><span class="peq">${a.info}</span></span><span class="pill ${a.alerta?'alerta':'emdia'}">${a.tag}</span></button>`).join('') || '<span class="peq">Nenhum aluno encontrado.</span>';
+  $('#lista-alunos').innerHTML = ALUNOS.filter(a=>a.nome.toLowerCase().includes(q) && (f!=='saude'||alertaSaude(a.ini)) && (f!=='aniv'||diasAteAniv(a.nasc)<=30)).map((a,i)=>`<button class="aluno" data-i="${ALUNOS.indexOf(a)}"><span class="avatar">${a.ini.replace(/\d+$/,'')}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${a.nome}${(estado.anamnese[a.ini]||{}).doencas?' <span class="pill cron">Doença crônica</span>':''}</span><span class="peq">${a.info}</span></span><span class="pill ${a.alerta?'alerta':'emdia'}">${a.tag}</span></button>`).join('') || '<span class="peq">Nenhum aluno encontrado.</span>';
   $('#lista-alunos').querySelectorAll('.aluno').forEach(b=>b.onclick=()=>abrirFicha(ALUNOS[b.dataset.i]));
 }
 $('#busca').oninput=desenhaAlunos;
@@ -964,7 +965,10 @@ function salvaSessao(){
 $('#aba-a').onsubmit=(e)=>{
   e.preventDefault();
   const m={}; $('#campos-av').querySelectorAll('input').forEach(i=>m[i.dataset.c]=num(i.value));
-  (AV[estado.alunoFicha] ||= []).push({ data:new Date().toISOString().slice(0,10), peso:m.peso, alt:m.alt, gord:null, cint:m.cint, quad:m.quad, pas:m.pas, pad:m.pad, fc:m.fc });
+  const falta=[['pas','PA'],['pad','PA'],['peso','peso'],['alt','altura']].filter(([k])=>!isFinite(m[k])).map(x=>x[1]);
+  if(falta.length) return toast('Preencha pelo menos: '+[...new Set(falta)].join(', ')+'.');
+  const t=somatotipo(m), ok=Object.values(t).every(isFinite);
+  (AV[estado.alunoFicha] ||= []).push({ data:new Date().toISOString().slice(0,10), peso:m.peso, alt:m.alt, gord:null, cint:m.cint, quad:m.quad, pas:m.pas, pad:m.pad, fc:m.fc, hgt:isFinite(m.hgt)?m.hgt:null, jejum:$('#av-jejum').value==='1', so: ok?[t.endo,t.meso,t.ecto].map(v=>Math.round(v*10)/10):null, per:{ 'Braço contraído':m.braco, 'Cintura':m.cint, 'Quadril':m.quad, 'Panturrilha':m.pant } });
   toast('Avaliação salva e liberada para o aluno.'); desenhaFichaTopo();
 };
 
@@ -1025,6 +1029,7 @@ function atencao(ini){
   if(ses){ const al=alertasSessao(ses, ehDiab(ini)); if(al.length) L.push([nivelMax(al),'Última aferição ('+new Date(ses.data).toLocaleDateString('pt-BR')+')',al.map(x=>x[1]).join(' ')]); }
   if(av){
     const pc=paClasse(av.pas,av.pad); if(/Hipertensão/.test(pc)) L.push(['ruim','Pressão na avaliação: '+pc,`${av.pas}/${av.pad} mmHg`]); else if(/Pré/.test(pc)) L.push(['aviso','Pressão na avaliação: '+pc,`${av.pas}/${av.pad} mmHg`]);
+    if(av.hgt){ const g=glicClasse(av.hgt, av.jejum); if(g[0]!=='ok') L.push([g[0],'Glicemia na avaliação: '+g[1], av.hgt+' mg/dL'+(av.jejum?' em jejum':' casual')]); }
     const imc=av.peso/(av.alt/100)**2; if(imc>=30) L.push(['ruim','IMC '+fmt(imc)+': '+imcClasse(imc),'']); else if(imc>=25) L.push(['aviso','IMC '+fmt(imc)+': '+imcClasse(imc),'']);
     const [c1,c2]=a.sexo==='M'?[94,102]:[80,88];
     if(av.cint>=c2) L.push(['ruim',`Cintura ${av.cint} cm`,'Risco cardiometabólico muito aumentado.']); else if(av.cint>=c1) L.push(['aviso',`Cintura ${av.cint} cm`,'Risco cardiometabólico aumentado.']);
@@ -1066,14 +1071,16 @@ function renderEvol(el, ini){
   let o = barras(`Continuidade: treinos por semana (linha = meta ${meta})`, sem.map(fdm), FREQ_EX[ini]||sem.map(()=>0), meta, 'Barras mais escuras: semanas abaixo da meta.')
         + barras('Volume semanal (kg)', sem.map(fdm), VOL_EX[ini]||sem.map(()=>0), 0, 'Volume = carga × séries × repetições somados na semana.');
   if(H.length){ o += linha('Massa corporal (kg)', H.map(x=>fdm(x.data)), H.map(x=>x.peso), 1, ' kg');
-    const g=H.filter(x=>x.gord!=null); if(g.length) o += linha('% de gordura', g.map(x=>fdm(x.data)), g.map(x=>x.gord), 1, ' p.p.'); }
+    const g=H.filter(x=>x.gord!=null); if(g.length) o += linha('% de gordura', g.map(x=>fdm(x.data)), g.map(x=>x.gord), 1, ' p.p.');
+    const pa=H.filter(x=>x.pas); if(pa.length>1) o += linha('PA sistólica na avaliação (mmHg)', pa.map(x=>fdm(x.data)), pa.map(x=>x.pas), 0, '');
+    const gl=H.filter(x=>x.hgt); if(gl.length>1) o += linha('Glicemia na avaliação (mg/dL)', gl.map(x=>fdm(x.data)), gl.map(x=>x.hgt), 0, ''); }
   const C=CARGA_EX[ini]||{}, exs=Object.keys(C);
   if(exs.length){ if(!exs.includes(estado.exEvol)) estado.exEvol=exs[0]; const rw=C[estado.exEvol];
     o += `<div class="card" style="padding:14px"><label class="campo">Evolução de carga<select id="xe">${exs.map(x=>`<option ${x===estado.exEvol?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>` + linha('Carga máxima (kg) · '+estado.exEvol, rw.map(x=>fdm(x[0])), rw.map(x=>x[1]), 0, ' kg'); }
   if(!H.length){ el.innerHTML = o + '<div class="card"><span class="peq">Ainda não há avaliações. Elas aparecem aqui depois da primeira avaliação física.</span></div>'; }
   else {
     const i=H[0], u=H[H.length-1], d=(a,b,un='')=>a==null||b==null?'—':(b-a>0?'+':'')+fmt(b-a)+un, imc=(x)=>x.peso/(x.alt/100)**2;
-    o += `<div class="card"><h3>Avaliações</h3><div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Massa</th><th>%G</th><th>IMC</th><th>Endo-Meso-Ecto</th></tr></thead><tbody>${H.map((x,k)=>`<tr><td>${dt(x.data)}${k===0?' <span class="peq">(inicial)</span>':k===H.length-1?' <span class="peq">(atual)</span>':''}</td><td>${fmt(x.peso)} kg</td><td>${x.gord!=null?fmt(x.gord)+'%':'—'}</td><td>${fmt(imc(x))}</td><td>${x.so?x.so.map(v=>fmt(v)).join('-'):'—'}</td></tr>`).join('')}</tbody></table></div></div>`;
+    o += `<div class="card"><h3>Avaliações</h3><div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Massa</th><th>%G</th><th>IMC</th><th>PA</th><th>Glic.</th><th>Endo-Meso-Ecto</th></tr></thead><tbody>${H.map((x,k)=>`<tr><td>${dt(x.data)}${k===0?' <span class="peq">(inicial)</span>':k===H.length-1?' <span class="peq">(atual)</span>':''}</td><td>${fmt(x.peso)} kg</td><td>${x.gord!=null?fmt(x.gord)+'%':'—'}</td><td>${fmt(imc(x))}</td><td>${x.pas}/${x.pad}</td><td>${x.hgt||'—'}</td><td>${x.so?x.so.map(v=>fmt(v)).join('-'):'—'}</td></tr>`).join('')}</tbody></table></div></div>`;
     if(u.so){ const t={endo:u.so[0],meso:u.so[1],ecto:u.so[2]}; o += `<div class="card"><h3>Somatotipo — avaliação atual</h3><div class="linha" style="align-items:stretch;gap:6px">${somaHTML(t)}</div><span style="font-weight:600;text-align:center">${somaNome(t)}</span>${somatocarta(t)}</div>`; }
     if(H.length>1){
       o += `<div class="card"><h3>Variação (inicial → atual)</h3><div class="dados"><span>Massa corporal</span><b>${d(i.peso,u.peso,' kg')}</b><span>% de gordura</span><b>${d(i.gord,u.gord,' p.p.')}</b><span>IMC</span><b>${d(imc(i),imc(u))}</b><span>Endo / Meso / Ecto</span><b>${i.so&&u.so?u.so.map((v,k)=>d(i.so[k],v)).join(' / '):'—'}</b></div></div>`;
@@ -1233,13 +1240,19 @@ function desenhaFin(){
   const L=S.filter(x=>(estado.filtroFin==='todos' || x.s.k===estado.filtroFin || (estado.filtroFin==='vence'&&x.s.k==='aberto')) && x.f.nome.toLowerCase().includes(q)).sort((a,b)=>a.s.d-b.s.d);
   $('#fin-lista').innerHTML = L.map(({f,s})=>{ const i=FIN.indexOf(f);
     const msg=encodeURIComponent(`Olá, ${f.nome.split(' ')[0]}! Aqui é da Academia Domênica. Sua mensalidade (${f.plano}, ${brl(f.valor)}) ${s.k==='debito'?'venceu em '+dt(f.venc):'vence em '+dt(f.venc)}. Qualquer dúvida, fale com a gestão da academia. Obrigado!`);
-    return `<div class="card" style="padding:14px"><div class="entre"><div style="min-width:0"><b>${esc(f.nome)}</b><div class="peq">${f.plano} · ${brl(f.valor)} · venc. ${dt(f.venc)}</div></div><span class="st ${s.cls}">${s.txt}</span></div>
-      ${s.k==='analise'?`<div class="grade2"><button class="btn-linha" data-vc="${i}">Ver comprovante</button><button class="btn" data-pg="${i}" style="min-height:48px;font-size:15px">Confirmar pagamento</button></div>`:''}
+    return `<div class="card" style="padding:14px"><div class="entre"><div style="min-width:0"><b>${esc(f.nome)}</b><div class="peq">${esc(f.plano)} · ${brl(f.valor)} · venc. ${dt(f.venc)} · <button class="link" data-ed="${i}" style="display:inline;min-height:0;font-size:13px">Editar</button>${f.novo?' · <b class="aviso-txt">plano escolhido pelo aluno</b>':''}${f.proxPlano?' · <b class="aviso-txt">troca para '+esc((estado.planos.find(x=>x.id===f.proxPlano)||{}).nome||'')+'</b>':''}</div></div><span class="st ${s.cls}">${s.txt}</span></div>
+      <div data-edbox="${i}" hidden class="grade2" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><label class="campo">Valor (R$)<input data-ev="${i}" value="${String(f.valor).replace('.',',')}" inputmode="decimal"></label><label class="campo">Vencimento<input type="date" data-evc="${i}" value="${f.venc}"></label><label class="campo" style="grid-column:1/-1">Motivo (opcional)<input data-em="${i}" placeholder="Ex.: desconto família, bolsa"></label><button class="btn" data-esv="${i}" style="grid-column:1/-1;min-height:46px">Salvar alteração</button></div>
+      ${s.k==='analise'?`<div class="grade2"><button class="btn-linha" data-vc=""${i}">Ver comprovante</button><button class="btn" data-pg="${i}" style="min-height:48px;font-size:15px">Confirmar pagamento</button></div>`:''}
       ${s.k!=='dia'&&s.k!=='analise'?`<div class="grade2"><a class="btn-linha" style="display:flex;align-items:center;justify-content:center" href="https://wa.me/${f.whats}?text=${msg}" target="_blank" rel="noopener">Cobrar no WhatsApp</a><button class="btn" data-pg="${i}" style="min-height:48px;font-size:15px">Registrar pagamento</button></div>`:''}</div>`; }).join('') || '<span class="peq">Ninguém neste filtro.</span>';
+  $('#fin-lista').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{ const box=$(`#fin-lista [data-edbox="${b.dataset.ed}"]`); box.hidden=!box.hidden; });
+  $('#fin-lista').querySelectorAll('[data-esv]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.esv, f=FIN[i], v=num($(`#fin-lista [data-ev="${i}"]`).value), d=$(`#fin-lista [data-evc="${i}"]`).value, mo=$(`#fin-lista [data-em="${i}"]`).value.trim();
+    if(!(v>0) || !d) return toast('Informe valor e vencimento.');
+    f.valor=Math.round(v*100)/100; f.venc=d; if(mo) f.obs=mo; toast('Mensalidade de '+f.nome+' atualizada.'); desenhaFin(); });
   $('#fin-lista').querySelectorAll('[data-vc]').forEach(b=>b.onclick=()=>{ const f=FIN[+b.dataset.vc]; $('#cert-t').textContent='Comprovante · '+f.nome; $('#cert-corpo').innerHTML = f.comp.tipo.startsWith('image/')?`<img src="${f.comp.url}" alt="Comprovante de ${esc(f.nome)}" style="width:100%;border-radius:12px">`:`<a class="btn" href="${f.comp.url}" target="_blank" rel="noopener">Abrir PDF do comprovante</a>`; $('#modal-cert').classList.add('on'); });
   $('#fin-lista').querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ const f=FIN[+b.dataset.pg];
     if(!confirm(`Registrar o pagamento de ${brl(f.valor)} de ${f.nome}?`)) return;
-    const meses={Mensal:1,Trimestral:3,Semestral:6,Anual:12}[f.plano]||1; const v=new Date(f.venc+'T12:00'); v.setMonth(v.getMonth()+meses);
+    const meses=f.meses||{Mensal:1,Trimestral:3,Semestral:6,Anual:12}[f.plano]||1; const v=new Date(f.venc+'T12:00'); v.setMonth(v.getMonth()+meses); f.novo=false;
+    if(f.proxPlano){ const np=estado.planos.find(x=>x.id===f.proxPlano); if(np){ f.planoId=np.id; f.plano=np.nome; f.meses=np.meses; f.valor=np.valor; } f.proxPlano=null; }
     (f.hist ||= []).unshift({ d:new Date().toISOString().slice(0,10), v:f.valor, forma: f.comp ? (f.comp.forma||'Pix') : 'Registrado pela gestão' }); f.comp=null;
     f.venc=v.toISOString().slice(0,10); f.pago = v >= new Date(new Date().toDateString());
     toast(f.pago ? 'Pagamento registrado. Próximo vencimento: '+dt(f.venc)+'.' : 'Pagamento registrado, mas ainda há mensalidade em aberto (venceu '+dt(f.venc)+').'); desenhaFin(); });
@@ -1297,7 +1310,7 @@ function desenhaMetodos(){
   $('#met-ok').onclick=()=>{ if(!metodosOn().length) return toast('Deixe pelo menos uma forma de pagamento marcada.'); toast('Formas de pagamento salvas. Os alunos já veem.'); };
 }
 function renderPagamento(el, ini){
-  if(!FIN.find(x=>x.ini===ini)){ el.innerHTML='<div class="card"><b>Sua mensalidade ainda não foi cadastrada</b><span class="peq">A gestão da academia cadastra o seu plano, o valor e o dia de vencimento. Depois disso, as formas de pagamento aparecem aqui.</span></div>'; return; }
+  if(!FIN.find(x=>x.ini===ini)){ el.innerHTML=escolherPlanoHTML(null); el.querySelectorAll('[data-esc]').forEach(b=>b.onclick=()=>escolherPlano(ini,b.dataset.esc,el)); return; }
   if(!metodosOn().some(m=>m.id===estado.formaPg)) estado.formaPg=(metodosOn()[0]||{}).id;
   const f=FIN.find(x=>x.ini===ini), st=finStatus(f), r=estado.receb;
   const chaveOk = !!(r.chave && r.cidade && !/^\[/.test(r.chave));
@@ -1324,12 +1337,14 @@ function renderPagamento(el, ini){
     ${(()=>{ const m=estado.metodos.find(x=>x.id===estado.formaPg); if(!m||m.id==='pix'||m.id==='ted') return ''; return `<div class="card"><b>${esc(m.nome)}</b><span class="peq">${esc(m.info||'Combine com a gestão da academia.')}</span>${m.url?`<a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">Abrir link de pagamento</a>`:''}${m.id!=='link'&&!m.custom?'<span class="peq">A gestão registra o pagamento e ele aparece aqui.</span>':''}</div>`; })()}
     ${['pix','ted','link'].includes(estado.formaPg)||((estado.metodos.find(x=>x.id===estado.formaPg)||{}).custom)?`<div class="card"><b>Já pagou? Envie o comprovante</b><span class="peq">A gestão da academia confere e confirma. Foto ou PDF.</span><label class="campo">Comprovante<input type="file" id="pg-arq" accept="image/*,application/pdf"></label><button class="btn" id="pg-env">Enviar comprovante</button></div>`:''}`
     : st.k==='analise' ? '<div class="banner aviso"><b>Comprovante enviado</b><span>A gestão vai conferir. Assim que confirmar, a mensalidade aparece como paga.</span></div>' : '<div class="banner ok"><b>Mensalidade em dia ✓</b><span>Obrigado! O próximo vencimento aparece acima.</span></div>'}
+    ${escolherPlanoHTML(f)}
     <div class="card"><h3>Histórico de pagamentos</h3>${(f.hist||[]).length?`<table><thead><tr><th>Data</th><th>Valor</th><th>Forma</th></tr></thead><tbody>${f.hist.map(h=>`<tr><td>${dt(h.d)}</td><td>${brl(h.v)}</td><td>${esc(h.forma)}</td></tr>`).join('')}</tbody></table>`:'<span class="peq">Nenhum pagamento registrado.</span>'}</div>`;
   const q=(s)=>el.querySelector(s);
   el.querySelectorAll('#pg-formas button').forEach(b=>b.onclick=()=>{ estado.formaPg=b.dataset.f; renderPagamento(el,ini); });
   if(q('#pg-copia')) q('#pg-copia').onclick=()=>copiar(code,'Código Pix copiado! Cole no app do banco.');
   if(q('#pg-chave')) q('#pg-chave').onclick=()=>copiar(r.chave,'Chave Pix copiada!');
   if(q('#pg-ted')) q('#pg-ted').onclick=()=>copiar(`${r.banco} · Ag ${r.agencia} · Conta ${r.conta} · ${r.titular} · ${r.doc}`,'Dados da conta copiados!');
+  el.querySelectorAll('[data-esc]').forEach(b=>b.onclick=()=>escolherPlano(ini,b.dataset.esc,el));
   if(q('#pg-env')) q('#pg-env').onclick=()=>{ const a=q('#pg-arq').files[0]; if(!a) return toast('Escolha a foto ou o PDF do comprovante.'); f.comp={ url:URL.createObjectURL(a), tipo:a.type, forma:(estado.metodos.find(x=>x.id===estado.formaPg)||{nome:'Pix'}).nome }; toast('Comprovante enviado! A gestão vai conferir.'); renderPagamento(el,ini); };
 }
 
@@ -1377,6 +1392,61 @@ $('#np-form').onsubmit=(e)=>{
     arquivo: v.sbvArq ? { url:URL.createObjectURL(v.sbvArq), tipo:v.sbvArq.type, nome:v.sbvArq.name } : null, status:'ativo' });
   toast(v.nome+' cadastrado(a) como '+v.cargo.toLowerCase()+'. Convite enviado para '+v.email+'.'); ir('gestor');
 };
+
+
+// ===== Planos (gestor cadastra, aluno escolhe) =====
+estado.planos = [];
+const DUR={1:'Mensal',2:'Bimestral',3:'Trimestral',6:'Semestral',12:'Anual'};
+const TIPOS_PLANO=['Musculação','Aulas coletivas','Musculação + coletivas','Pacote promocional'];
+const hojeISO=()=>new Date().toISOString().slice(0,10);
+const promoValida=(p)=>p.tipo!=='Pacote promocional' || !p.ate || p.ate>=hojeISO();
+const planosOn=()=>estado.planos.filter(p=>p.on && promoValida(p));
+function desenhaPlanos(){
+  const el=$('#fin-planos');
+  el.innerHTML = `<h3>Planos e valores</h3><span class="peq">O aluno escolhe entre os planos ativos na aba Mensalidade. Mudanças de valor valem para as próximas cobranças.</span>
+    ${estado.planos.map((p,i)=>`<div class="parq" style="gap:8px">
+      <div class="entre"><label class="linha" style="font-weight:600"><input type="checkbox" data-pon="${i}" ${p.on?'checked':''} style="width:22px;min-height:22px"> Ativo</label><button class="link" data-pdel="${i}" style="min-height:36px">Remover</button></div>
+      <div class="grade2" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+        <label class="campo" style="grid-column:1/-1">Tipo<select data-pk="tipo" data-i="${i}">${TIPOS_PLANO.map(t=>`<option ${t===p.tipo?'selected':''}>${t}</option>`).join('')}</select></label>
+        <label class="campo">Nome do plano<input data-pk="nome" data-i="${i}" value="${esc(p.nome)}" placeholder="Ex.: Musculação"></label>
+        <label class="campo">Valor por período (R$)<input data-pk="valor" data-i="${i}" value="${p.valor?String(p.valor).replace('.',','):''}" inputmode="decimal" placeholder="0,00"></label>
+        <label class="campo">Duração<select data-pk="meses" data-i="${i}">${Object.entries(DUR).map(([m,t])=>`<option value="${m}" ${+m===p.meses?'selected':''}>${t} (${m} ${m==1?'mês':'meses'})</option>`).join('')}</select></label>
+        <label class="campo" style="grid-column:1/-1">O que inclui<input data-pk="desc" data-i="${i}" value="${esc(p.desc||'')}" placeholder="Ex.: musculação livre + aulas coletivas"></label>
+        ${p.tipo==='Pacote promocional'?`<label class="campo">Preço normal (de R$)<input data-pk="de" data-i="${i}" value="${p.de?String(p.de).replace('.',','):''}" inputmode="decimal" placeholder="opcional"></label><label class="campo">Promoção válida até<input type="date" data-pk="ate" data-i="${i}" value="${p.ate||''}"></label>`:''}
+      </div>
+      ${p.tipo==='Pacote promocional'&&p.ate&&p.ate<hojeISO()?'<span class="peq ruim-txt">Promoção encerrada: os alunos não veem mais este pacote.</span>':''}
+      ${p.valor&&p.meses>1?`<span class="peq">Equivale a ${brl(p.valor/p.meses)} por mês.</span>`:''}</div>`).join('') || '<span class="peq">Nenhum plano cadastrado ainda.</span>'}
+    <button class="btn-linha" id="pl-add">+ Novo plano</button>
+    <button class="btn" id="pl-ok">Salvar planos</button>`;
+  el.querySelectorAll('[data-pk]').forEach(i=>i.onchange=i.oninput=()=>{ const p=estado.planos[+i.dataset.i], k=i.dataset.pk; p[k] = (k==='valor'||k==='de') ? num(i.value)||0 : k==='meses' ? +i.value : i.value; if(k==='tipo' && i.type!=='text') desenhaPlanos(); });
+  el.querySelectorAll('[data-pon]').forEach(i=>i.onchange=()=>{ estado.planos[+i.dataset.pon].on=i.checked; });
+  el.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{ if(!confirm('Remover este plano? Quem já está nele continua até o próximo vencimento.')) return; estado.planos.splice(+b.dataset.pdel,1); desenhaPlanos(); });
+  $('#pl-add').onclick=()=>{ estado.planos.push({ id:'p'+Date.now(), tipo:'Musculação', nome:'', valor:0, meses:1, desc:'', on:true }); desenhaPlanos(); };
+  $('#pl-ok').onclick=()=>{ const ruim=estado.planos.filter(p=>p.on && (!p.nome.trim() || !(p.valor>0))); if(ruim.length) return toast('Cada plano ativo precisa de nome e valor.'); desenhaPlanos(); toast('Planos salvos. Os alunos já podem escolher.'); };
+}
+function escolherPlanoHTML(atual){
+  const L=planosOn().filter(p=>p.nome && p.valor>0);
+  if(!L.length) return '<div class="card"><b>Planos ainda não disponíveis</b><span class="peq">A gestão da academia ainda não cadastrou os planos. Fale com a gestão.</span></div>';
+  const card=(p)=>{ const promo=p.tipo==='Pacote promocional';
+    return `<div class="card" style="padding:14px;${atual&&atual.planoId===p.id?'border:1.5px solid #FF5A4F':promo?'border:1.5px solid #FFB547':''}">
+      ${promo?`<span class="st aviso" style="align-self:flex-start">🔥 Promoção${p.ate?' até '+dt(p.ate):''}</span>`:''}
+      <div class="entre"><div><b style="font-size:17px">${esc(p.nome)}</b><div class="peq">${DUR[p.meses]||p.meses+' meses'}${p.desc?' · '+esc(p.desc):''}</div></div>
+      <div style="text-align:right">${promo&&p.de>p.valor?`<div class="peq" style="text-decoration:line-through">${brl(p.de)}</div>`:''}<b style="font-family:Montserrat,sans-serif;font-size:20px">${brl(p.valor)}</b>${p.meses>1?`<div class="peq">${brl(p.valor/p.meses)}/mês</div>`:''}</div></div>
+      ${atual&&atual.planoId===p.id?'<span class="st ok" style="align-self:flex-start">Seu plano atual</span>':atual&&atual.proxPlano===p.id?'<span class="st aviso" style="align-self:flex-start">Troca agendada</span>':`<button class="btn" data-esc="${p.id}" style="min-height:46px">${atual?'Trocar para este plano':'Escolher este plano'}</button>`}</div>`; };
+  const ordem=['Pacote promocional','Musculação','Aulas coletivas','Musculação + coletivas'];
+  return `<h3>${atual?'Trocar de plano':'Escolha seu plano'}</h3>${atual?'<span class="peq">A troca vale a partir do próximo vencimento.</span>':''}`
+    + ordem.map(t=>{ const g=L.filter(p=>(p.tipo||'Musculação')===t); return g.length?`<div class="secao">${t==='Pacote promocional'?'Pacotes promocionais':t}</div>${g.map(card).join('')}`:''; }).join('');
+}
+function escolherPlano(ini, pid, el){
+  const p=estado.planos.find(x=>x.id===pid), f=FIN.find(x=>x.ini===ini);
+  if(!p) return;
+  if(f){ if(!confirm(`Trocar para o plano ${p.nome} (${brl(p.valor)})? A troca vale a partir do próximo vencimento.`)) return; f.proxPlano=p.id; toast('Troca agendada. A gestão foi avisada.'); }
+  else { if(!confirm(`Escolher o plano ${p.nome} por ${brl(p.valor)}? A primeira mensalidade vence hoje.`)) return;
+    const nome=(estado.dados[ini]||{}).nome || (ALUNOS.find(a=>a.ini===ini)||{}).nome || 'Aluno';
+    FIN.push({ ini, nome, planoId:p.id, plano:p.nome, meses:p.meses, valor:p.valor, venc:new Date().toISOString().slice(0,10), pago:false, whats:(estado.dados[ini]||{}).whats||'', hist:[], novo:true });
+    toast('Plano escolhido! Agora escolha como pagar.'); }
+  renderPagamento(el, ini);
+}
 
 // ===== Gestor =====
 const dt = (iso) => iso ? iso.split('-').reverse().join('/') : '—';
@@ -1519,6 +1589,7 @@ function desenhaAvaliacaoAluno(){
         <div class="met"><span class="peq">Gordura corporal</span><b>${u.gord!=null?fmt(u.gord)+'%':'—'}</b>${dif('gord',' p.p.')}</div>
         <div class="met"><span class="peq">Pressão arterial</span><b>${u.pas}/${u.pad}</b><span class="peq">${paClasse(u.pas,u.pad)}</span></div>
         <div class="met"><span class="peq">FC repouso</span><b>${u.fc||'—'} bpm</b></div>
+        <div class="met"><span class="peq">Glicemia (HGT)</span><b>${u.hgt?u.hgt+' mg/dL':'—'}</b><span class="peq">${u.hgt?glicClasse(u.hgt,u.jejum)[1]:''}</span></div>
       </div>
       ${so?`<div class="card"><div class="entre"><h3>Somatotipo</h3><span class="peq">Heath-Carter</span></div><div class="linha" style="gap:6px;align-items:stretch">${somaHTML(so)}</div><span style="font-weight:600;text-align:center">${somaNome(so)}</span></div>`:''}`;
   }
@@ -1533,22 +1604,37 @@ function desenhaAvaliacaoAluno(){
 }
 
 // Formulário do professor
+function glicClasse(v, jejum){
+  if(!isFinite(v) || !v) return ['','—'];
+  if(v<70) return ['ruim','Hipoglicemia'];
+  if(jejum){ if(v<100) return ['ok','Normal (jejum)']; if(v<126) return ['aviso','Glicemia de jejum alterada']; return ['ruim','Elevada em jejum · encaminhar ao médico']; }
+  if(v<140) return ['ok','Normal (casual)']; if(v<200) return ['aviso','Acima do ideal (casual)']; return ['ruim','Elevada · encaminhar ao médico'];
+}
 function desenhaCamposAv(){
   $('#campos-av').innerHTML = CAMPOS_AV.map(([sec, cs]) => `<div class="secao">${sec}</div><div class="grade2">` +
-    cs.map(([id,r,v])=>`<label class="campo">${r}<input type="text" inputmode="decimal" data-c="${id}" value="${v}"></label>`).join('') + '</div>').join('');
-  $('#campos-av').querySelectorAll('input').forEach(i=>i.oninput=calcAv);
+    cs.map(([id,r,v])=>`<label class="campo">${r}<input type="text" inputmode="decimal" data-c="${id}" placeholder="${v}"></label>`).join('') +
+    (sec==='Sinais vitais'?'<label class="campo">Situação da glicemia<select id="av-jejum"><option value="0">Casual (comeu nas últimas 8 h)</option><option value="1">Em jejum (8 h ou mais)</option></select></label>':'') + '</div>').join('');
+  $('#campos-av').querySelectorAll('input').forEach(i=>i.oninput=calcAv); $('#av-jejum').onchange=calcAv;
   calcAv();
 }
 function calcAv(){
   const m = {}; $('#campos-av').querySelectorAll('input').forEach(i=>m[i.dataset.c]=num(i.value));
-  const imc = m.peso / (m.alt/100)**2, rcq = m.cint/m.quad, t = somatotipo(m);
+  const jej = $('#av-jejum').value==='1';
+  const imc = m.peso / (m.alt/100)**2, rcq = m.cint/m.quad, t = somatotipo(m), g = glicClasse(m.hgt, jej);
   const ok = Object.values(t).every(isFinite);
+  const al = alertasSessao({ pas:m.pas||0, pad:m.pad||0, fc:m.fc||0, hgt:m.hgt||0 }, ehDiab(estado.alunoFicha));
+  if(isFinite(m.pas+m.pad) && !al.some(x=>/^PA /.test(x[1]))){ const pc=paClasse(m.pas,m.pad); if(/Hipertensão|Pré/.test(pc)) al.push(['aviso',`PA ${fmt(m.pas,0)}/${fmt(m.pad,0)}: ${pc.toLowerCase()}. Confirme com nova medida após 5 min de repouso e oriente avaliação médica.`]); }
+  if(isFinite(m.hgt) && !al.some(x=>/^HGT /.test(x[1])) && g[0]!=='ok' && g[0]!=='') al.push(['aviso',`Glicemia ${fmt(m.hgt,0)} mg/dL: ${g[1].toLowerCase()}.`]);
+  const nv=nivelMax(al);
   $('#res-av').innerHTML = `
+    ${(m.pas||m.fc||m.hgt)?`<div style="grid-column:1/-1;padding:0;background:none"><div class="banner ${nv}" role="alert"><b>${nv==='ruim'?'⚠ Atenção: não fazer testes de esforço agora':nv==='aviso'?'Atenção aos sinais vitais':'Sinais vitais dentro do esperado'}</b>${al.map(x=>`<span>• ${x[1]}</span>`).join('')}</div></div>`:''}
+    <div><span class="peq">Pressão arterial</span><b>${isFinite(m.pas)?fmt(m.pas,0)+'/'+fmt(m.pad,0):'—'}</b><span class="peq">${isFinite(m.pas+m.pad)?paClasse(m.pas,m.pad):'—'}</span></div>
+    <div><span class="peq">Glicemia (HGT)</span><b>${isFinite(m.hgt)?fmt(m.hgt,0)+' mg/dL':'—'}</b><span class="peq ${g[0]}-txt">${g[1]}</span></div>
+    <div><span class="peq">Altura · Peso</span><b>${isFinite(m.alt)?fmt(m.alt,0)+' cm':'—'} · ${isFinite(m.peso)?fmt(m.peso)+' kg':'—'}</b><span class="peq">FC repouso ${isFinite(m.fc)?fmt(m.fc,0)+' bpm':'—'}</span></div>
     <div><span class="peq">IMC</span><b>${fmt(imc)}</b><span class="peq">${isFinite(imc)?imcClasse(imc):'—'}</span></div>
-    <div><span class="peq">Pressão arterial</span><b>${fmt(m.pas,0)}/${fmt(m.pad,0)}</b><span class="peq">${isFinite(m.pas+m.pad)?paClasse(m.pas,m.pad):'—'}</span></div>
-    <div><span class="peq">Relação cintura-quadril</span><b>${fmt(rcq,2)}</b><span class="peq">FC repouso ${fmt(m.fc,0)} bpm</span></div>
+    <div><span class="peq">Relação cintura-quadril</span><b>${fmt(rcq,2)}</b><span class="peq"> </span></div>
     <div><span class="peq">Somatotipo</span><b>${ok?fmt(t.endo)+' – '+fmt(t.meso)+' – '+fmt(t.ecto):'—'}</b><span class="peq">${ok?somaNome(t):'preencha as medidas'}</span></div>`;
-  $('#pr-carta').innerHTML = ok ? `<div class="linha" style="gap:6px;align-items:stretch;margin-top:8px">${somaHTML(t)}</div>` + somatocarta(t) : '';
+  $('#pr-carta').innerHTML = ok ? `<div class="linha" style="gap:6px;align-items:stretch;margin-top:8px">${somaHTML(t)}</div>` : '';
 }
 
 // ===== Cronômetro =====
