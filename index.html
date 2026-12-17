@@ -209,7 +209,6 @@ th+th,td+td{padding-left:10px}
       <button class="btn" type="submit" id="login-botao">Entrar na área do aluno</button>
     </form>
     <div style="display:flex;justify-content:center;align-items:center;gap:6px;font-size:14px;color:#A3ABB3">Ainda não tem conta?<button class="link" onclick="ir('cadastro')">Criar conta</button></div>
-    <div class="aviso-demo">Versão de demonstração · os dados são exemplos</div>
   </div>
 </section>
 
@@ -264,30 +263,12 @@ th+th,td+td{padding-left:10px}
 <!-- ALUNO: AVALIAÇÃO -->
 <section class="tela" id="avaliacao">
   <div class="conteudo">
-    <div><h1>Minhas avaliações</h1><span class="sub">Última: 02/12 · Professor Exemplo</span></div>
+    <div><h1>Minhas avaliações</h1><span class="sub" id="al-ult"></span></div>
     <div class="chips" id="al-abas"></div>
     <div id="al-p-resumo" style="display:flex;flex-direction:column;gap:16px">
       <div id="al-agenda"></div>
       <div class="card"><h3>O que merece mais atenção</h3><div id="al-atencao" style="display:flex;flex-direction:column;gap:8px"></div></div>
-      <div class="grade2">
-        <div class="met"><span class="peq">Peso</span><b>64,2 kg</b><span class="bom">↓ 1,8 kg</span></div>
-        <div class="met"><span class="peq">Altura</span><b>165 cm</b><span class="peq">sem mudança</span></div>
-        <div class="met"><span class="peq">IMC</span><b id="al-imc"></b><span class="bom" id="al-imc-c"></span></div>
-        <div class="met"><span class="peq">Gordura corporal</span><b>26,5%</b><span class="bom">↓ 2,1 pontos</span></div>
-        <div class="met"><span class="peq">Pressão arterial</span><b>118/76</b><span class="bom" id="al-pa-c"></span></div>
-        <div class="met"><span class="peq">Massa magra</span><b>47,2 kg</b><span class="bom">↑ 0,6 kg</span></div>
-      </div>
-      <div class="card">
-        <div class="entre"><h3>Somatotipo</h3><span class="peq">Heath-Carter</span></div>
-        <div class="linha" style="gap:6px;align-items:stretch" id="al-soma"></div>
-        <span style="font-weight:600;text-align:center" id="al-soma-c"></span>
-        <div id="al-carta"></div>
-      </div>
-      <div class="card">
-        <h3>Medidas (cm)</h3>
-        <table><thead><tr><th>Local</th><th>03/10</th><th>02/12</th></tr></thead>
-        <tbody><tr><td>Cintura</td><td style="color:#C9CED3">78</td><td><b>75</b></td></tr><tr><td>Quadril</td><td style="color:#C9CED3">101</td><td><b>99</b></td></tr><tr><td>Braço direito</td><td style="color:#C9CED3">28</td><td><b>28,5</b></td></tr><tr><td>Coxa direita</td><td style="color:#C9CED3">58</td><td><b>57</b></td></tr></tbody></table>
-      </div>
+      <div id="al-res"></div>
     </div>
     <div id="al-p-evol" hidden></div>
     <div id="al-p-fotos" hidden></div>
@@ -304,7 +285,7 @@ th+th,td+td{padding-left:10px}
 <section class="tela" id="ficha">
   <div class="conteudo">
     <div class="entre" style="padding:0 4px">
-      <div class="linha"><img src="logo.png" alt="Academia Domênica" style="width:70px;height:auto"><div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Área do professor</span><div style="font-weight:700">Professor Exemplo</div></div></div>
+      <div class="linha"><img src="logo.png" alt="Academia Domênica" style="width:70px;height:auto"><div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Área do professor</span><div style="font-weight:700">Professor</div></div></div>
       <button class="link" onclick="sair()">Sair</button>
     </div>
     <div id="ficha-aluno" class="card" style="flex-direction:row;align-items:center;padding:12px 14px">
@@ -387,7 +368,7 @@ th+th,td+td{padding-left:10px}
 <!-- PROFESSOR: PERFIL -->
 <section class="tela" id="perfil">
   <div class="conteudo">
-    <div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Meu cadastro</span><h1>Professor Exemplo</h1></div>
+    <div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Meu cadastro</span><h1 id="perfil-nome">Meu cadastro</h1></div>
     <div class="card"><div class="entre"><h3>Dados pessoais</h3><button class="link" onclick="toast('Na versão final, abre a edição dos dados.')">Editar</button></div><div class="dados" id="perfil-dados"></div></div>
     <div class="card"><div class="entre"><h3>CREF</h3><span class="st ok">Ativo</span></div><div class="dados" id="perfil-cref"></div></div>
     <div class="card">
@@ -433,7 +414,6 @@ th+th,td+td{padding-left:10px}
     <div id="fin-lista" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="card" id="fin-metodos"></div>
     <div class="card" id="fin-receb"></div>
-    <span class="peq" style="line-height:1.4">Nomes e valores são exemplos. Na versão final, as mensalidades podem vir do sistema que a academia já usa (o mesmo da catraca), sem digitar duas vezes.</span>
   </div>
 </section>
 
@@ -531,9 +511,9 @@ th+th,td+td{padding-left:10px}
 // ===== Estado da demonstração (na versão final vem do Supabase) =====
 const estado = {
   perfil: 'aluno', perfilCad: 'aluno', dia: 'qua',
-  reservas: { 'qua-j19': true }, fila: {},
-  feitos: { 'A-0': true, 'A-1': true }, divAluno: 'A', alunoFicha: 'AE', divProf: 'A', filtroG: 'todos', libGrupo: 'Todos',
-  semana: [true, true, null, false, false, false, false]
+  reservas: {}, fila: {},
+  feitos: { 'A-0': true, 'A-1': true }, divAluno: 'A', alunoFicha: null, divProf: 'A', filtroG: 'todos', libGrupo: 'Todos',
+  semana: [false, false, false, false, false, false, false]
 };
 
 const HOJE = 2; // quarta-feira (na versão final vem da data do celular)
@@ -548,17 +528,7 @@ const DIAS = [['qua','Hoje','16'],['qui','Qui','17'],['sex','Sex','18'],['sab','
 
 // Exercício: nome, grupo, séries, repetições, carga, descanso (s)
 const ex = (nome, grupo, s, r, carga, d, cad='2-0-2') => ({ nome, grupo, s, r, carga, d, cad });
-estado.treinos = {
-  AE: { A: { nome:'Inferiores', obs:'', ex:[ ex('Agachamento livre','Pernas',4,'10','30 kg',90,'3-1-1'), ex('Leg press 45°','Pernas',4,'12','120 kg',90), ex('Stiff com halteres','Posterior de coxa',3,'12','2 × 12 kg',60,'3-0-1'), ex('Cadeira extensora','Pernas',3,'15','35 kg',60), ex('Mesa flexora','Posterior de coxa',3,'12','30 kg',60), ex('Panturrilha em pé','Panturrilha',4,'15','40 kg',45) ] },
-        C: { nome:'Glúteos e core', obs:'', ex:[ ex('Elevação pélvica','Glúteos',4,'12','40 kg',60,'2-1-1'), ex('Cadeira abdutora','Glúteos',3,'15','45 kg',45), ex('Agachamento búlgaro','Pernas',3,'10','2 × 6 kg',60,'3-0-1'), ex('Prancha lateral','Abdômen',3,'30 s','peso corporal',30,'isométrico') ] },
-        D: { nome:'Costas, ombros e cardio', obs:'', ex:[ ex('Remada baixa','Costas',3,'12','30 kg',60), ex('Elevação lateral','Ombros',3,'15','2 × 4 kg',45), ex('Esteira','Cardio',1,'20 min','moderado',0,'—') ] },
-        E: { nome:'Posterior e panturrilha', obs:'', ex:[ ex('Mesa flexora','Posterior de coxa',4,'12','30 kg',60,'3-0-1'), ex('Stiff com barra','Posterior de coxa',3,'10','30 kg',90,'3-1-1'), ex('Panturrilha sentada','Panturrilha',4,'15','25 kg',45) ] },
-        FB: { nome:'Corpo inteiro (dias corridos)', obs:'Use quando só tiver um dia na semana.', ex:[ ex('Agachamento livre','Pernas',3,'12','25 kg',60,'3-1-1'), ex('Supino reto','Peito',3,'12','20 kg',60), ex('Puxada frente','Costas',3,'12','35 kg',60), ex('Desenvolvimento com halteres','Ombros',3,'12','2 × 6 kg',60), ex('Prancha','Abdômen',3,'30 s','peso corporal',30,'isométrico') ] },
-        B: { nome:'Superiores', obs:'', ex:[ ex('Supino reto','Peito',3,'12','20 kg',60), ex('Puxada frente','Costas',3,'12','35 kg',60), ex('Desenvolvimento com halteres','Ombros',3,'12','2 × 6 kg',60), ex('Rosca direta','Bíceps',3,'12','10 kg',45), ex('Tríceps corda','Tríceps',3,'12','15 kg',45), ex('Prancha','Abdômen',3,'30 s','peso corporal',30,'isométrico') ] } },
-  JP: { A: { nome:'Peito e tríceps', obs:'', ex:[ ex('Supino reto','Peito',4,'10','40 kg',90,'3-1-1'), ex('Supino inclinado com halteres','Peito',3,'12','2 × 14 kg',60), ex('Crucifixo máquina','Peito',3,'12','35 kg',60), ex('Tríceps corda','Tríceps',3,'12','20 kg',60), ex('Tríceps francês','Tríceps',3,'10','10 kg',60) ] },
-        B: { nome:'Costas e bíceps', obs:'', ex:[ ex('Puxada frente','Costas',4,'10','55 kg',90), ex('Remada baixa','Costas',3,'12','50 kg',60), ex('Rosca direta','Bíceps',3,'10','20 kg',60) ] },
-        C: { nome:'Pernas e ombros', obs:'', ex:[ ex('Agachamento livre','Pernas',4,'8','60 kg',120), ex('Leg press 45°','Pernas',4,'12','200 kg',90), ex('Elevação lateral','Ombros',3,'15','2 × 8 kg',45) ] } }
-};
+estado.treinos = {};
 const ORD_DIV=['A','B','C','D','E','FB'];
 const divNome=(k)=>k==='FB'?'Full Body':'Treino '+k;
 const ordDiv=(ds)=>Object.keys(ds).sort((a,b)=>ORD_DIV.indexOf(a)-ORD_DIV.indexOf(b));
@@ -578,15 +548,11 @@ const BIBLIOTECA = {
   'Cardio':['Esteira','Bicicleta','Elíptico','Escada','Remo ergômetro']
 };
 
-// Equipe (exemplos). Na versão final vem do Supabase.
+// Equipe (cadastrada pelo gestor)
 const SBV_ANOS = 2;
-const FUNC = [
-  { ini:'PE', nome:'Professor Exemplo', cargo:'Professor de musculação e coletivas', cpf:'***.000.000-**', nasc:'1990-05-12', tel:'(21) 9 0000-0000', email:'professor@exemplo.com', end:'[endereço]', emerg:'[nome] · (21) 9 0000-0000', cref:'000000-G/RJ', formacao:'Bacharelado', crefOk:true, sbv:'2025-12-01', status:'ativo' }
-];
+const FUNC = [];
 
-const ALUNOS = [
-  { ini:'AE', nasc:'1996-12-19', sexo:'F', nome:'Aluno Exemplo', info:'Treinos A a E e Full Body · último treino ontem', tag:'Em dia', alerta:false }
-];
+const ALUNOS = [];
 
 const CAMPOS_AV = [
   ['Sinais vitais', [['pas','PA sistólica (mmHg)','124'],['pad','PA diastólica (mmHg)','82'],['fc','FC repouso (bpm)','68']]],
@@ -659,7 +625,7 @@ const EMO=['😌','🙂','😊','😐','😅','😓','😰','😖','😫','🥵'
 const PSE_SC={ omni:{nome:'OMNI-RES',sub:'escala de percepção de esforço para exercícios resistidos (musculação)',cap:['Extremamente fácil','Muito fácil','Fácil','Meio fácil','Um pouco fácil','Moderado','Um pouco difícil','Meio difícil','Difícil','Muito difícil','Extremamente difícil']},
   borg:{nome:'CR-10 de Borg (Foster)',sub:'PSE da sessão para outras modalidades (aeróbio, funcional, esportes)',cap:['Repouso','Muito, muito fácil','Fácil','Moderado','Um pouco difícil','Difícil','Difícil a muito difícil','Muito difícil','Muito, muito difícil','Quase máximo','Máximo']} };
 estado.pseCfg = { AE:{ on:true, scale:'omni', mode:'exercicio' } };
-estado.pseLog = { AE:[ { d:'2026-12-15', h:'19:40', div:'B', ex:'Supino reto', tp:'exercicio', sc:'omni', n:6 }, { d:'2026-12-15', h:'19:58', div:'B', ex:null, tp:'sessao', sc:'omni', n:7 } ] };
+estado.pseLog = {};
 const pseCfgDe=(ini)=>estado.pseCfg[ini]||(estado.pseCfg[ini]={on:true,scale:'omni',mode:'exercicio'});
 const pseCap=(k,n)=>PSE_SC[k].cap[n];
 let PSE_SEL={};
@@ -678,7 +644,7 @@ function abrirPseEx(nome, key){
   $('#modal-pse').classList.add('on');
 }
 
-estado.log = { 'A-0':{c:30,s:4,r:10,pse:7}, 'A-1':{c:120,s:4,r:12,pse:6} };
+estado.log = {};
 estado.alAtivo='h'; estado.restPad=60;
 function primeiroNome(){ return 'Aluno'; }
 function desenhaSemana(){ renderHome(); }
@@ -687,7 +653,7 @@ function renderHome(){
   const w=estado.semana.filter(Boolean).length, m=4, p=Math.min(1,w/m), R=30, C=2*Math.PI*R;
   const ds=DIVS(), L1=estado.divAluno in ds?estado.divAluno:ordDiv(ds)[0], an=estado.anamnese.AE;
   const ses=(estado.sessoes.AE||[]).filter(x=>x.data.slice(0,10)===new Date().toISOString().slice(0,10)), bad=ses.length && nivelMax(alertasSessao(ses[0], ehDiab('AE')))!=='ok';
-  const cam=ALUNOS.find(a=>a.ini==='AE'), ag=estado.agenda.AE;
+  const cam=ALUNOS.find(a=>a.ini==='AE')||{nasc:''}, ag=estado.agenda.AE;
   $('#home-box').innerHTML = `
     <div class="alh"><img src="logo.png" alt="Academia Domênica fitness" style="width:96px;height:auto"><div><h1 style="font-size:24px">Olá, ${primeiroNome()}</h1><span class="sub">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span></div></div>
     ${diasAteAniv(cam.nasc)===0?'<div class="banner ruim"><b>Feliz aniversário! 🎉</b><span>Toda a equipe da Academia Domênica deseja um novo ano cheio de saúde e treinos.</span></div>':''}
@@ -696,9 +662,9 @@ function renderHome(){
     <div class="card" ${bad?'style="border:1.5px solid #FF5A4F"':''}><b>🩺 Aferições</b>${bad?'<span class="ruim-txt">Sua última aferição de hoje ficou fora do limite combinado. Não treine agora e fale com seu professor. Se passar mal, procure um médico.</span>':'<span class="peq">Registre pressão, frequência e glicemia antes e depois do treino.</span>'}<button class="btn" onclick="goAl('s')">Registrar aferição</button></div>
     <div class="card ring"><svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${R}" fill="none" stroke="#2A3038" stroke-width="8"/><circle cx="38" cy="38" r="${R}" fill="none" stroke="#DC2328" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 38 38)"/></svg><div><b style="font-size:22px">${w} de ${m}</b><br><span class="peq">treinos nos últimos 7 dias</span></div></div>
     <div class="card"><b>🏋️ Treino de hoje</b><span class="peq">${divNome(L1)} · ${esc(ds[L1].nome||'')}</span><button class="btn" onclick="goAl('t')">Abrir treinos</button></div>
-    <div class="card"><b>📅 Aulas coletivas</b><span class="peq">${Object.keys(estado.reservas).filter(k=>estado.reservas[k]).length} reserva(s) · Jump hoje às 19h</span><button class="btn-linha" onclick="goAl('c')">Ver horários e reservar</button></div>
+    <div class="card"><b>📅 Aulas coletivas</b><span class="peq">${Object.keys(estado.reservas).filter(k=>estado.reservas[k]).length} reserva(s) · Jump, Zumba, Funcional e Spinning</span><button class="btn-linha" onclick="goAl('c')">Ver horários e reservar</button></div>
     <div class="grade2">
-      ${(()=>{ const f=FIN.find(x=>x.ini==='AE'), st=finStatus(f); return `<button class="met" style="border:${st.cls==='ok'?'0':'1.5px solid '+(st.cls==='ruim'?'#FF5A4F':'#FFB547')};color:#F2F4F5;text-align:left" onclick="goAl('p')"><span class="peq">Mensalidade</span><span style="font-weight:600" class="${st.cls}-txt">${st.cls==='ok'?'Em dia ✓':st.txt}</span><span class="peq">${st.cls==='ok'?'':'Toque para pagar'}</span></button>`; })()}
+      ${(()=>{ const f=FIN.find(x=>x.ini==='AE'); if(!f) return `<button class="met" style="border:0;color:#F2F4F5;text-align:left" onclick="goAl('p')"><span class="peq">Mensalidade</span><span style="font-weight:600">—</span><span class="peq">ainda não cadastrada</span></button>`; const st=finStatus(f); return `<button class="met" style="border:${st.cls==='ok'?'0':'1.5px solid '+(st.cls==='ruim'?'#FF5A4F':'#FFB547')};color:#F2F4F5;text-align:left" onclick="goAl('p')"><span class="peq">Mensalidade</span><span style="font-weight:600" class="${st.cls}-txt">${st.cls==='ok'?'Em dia ✓':st.txt}</span><span class="peq">${st.cls==='ok'?'':'Toque para pagar'}</span></button>`; })()}
       <button class="met" style="border:0;color:#F2F4F5;text-align:left" onclick="goAl('v')"><span class="peq">Próxima avaliação</span><span style="font-weight:600">${ag?dt(ag.data)+' às '+ag.hora:'marcar'}</span></button>
     </div>`;
 }
@@ -771,9 +737,9 @@ function renderAfericao(el, ini){
 
 // ===== Aulas =====
 estado.vagas = { z07:25, j08:20, j19:20, f07:20, s08:15, s18:15, f19:20 };
-estado.ocup = { 'qua-z07':25, 'qua-j08':12, 'qua-j19':17, 'qui-f07':14, 'qui-s08':6, 'qui-s18':15, 'qui-f19':9, 'sex-z07':18, 'sex-j08':10, 'sex-j19':11, 'seg-z07':20, 'seg-j08':8, 'seg-j19':13 };
+estado.ocup = {};
 estado.fechadas = {};
-const PROF_AULA = { Z:'Professor Exemplo', J:'Professor Exemplo', F:'Professor Exemplo', S:'Professor Exemplo' };
+const PROF_AULA = { Z:'Professor(a) da turma', J:'Professor(a) da turma', F:'Professor(a) da turma', S:'Professor(a) da turma' };
 function desenhaAulas(){
   const adm = estado.perfil!=='aluno';
   $('#aulas .sub').textContent = adm ? 'Unidade Centro · defina as vagas de cada turma' : 'Unidade Centro · reserve até 30 min antes';
@@ -956,14 +922,15 @@ function desenhaFichaTopo(){
 }
 function mostraAbaFicha(){
   const ini=estado.alunoFicha;
-  const al=alunoDe(ini); $('#ficha-ini').textContent=al.ini.slice(0,2); $('#ficha-nome').textContent=al.nome;
-  $('#ficha-omni').textContent='Esforço no último treino (OMNI): ' + (ini==='AE' && estado.omni!=null ? estado.omni+' · '+omniTxt(estado.omni).toLowerCase() : '7 · '+omniTxt(7).toLowerCase());
+  if(!ini || !ALUNOS.find(x=>x.ini===ini)) estado.abaFicha='v';
+  const al=alunoDe(ini||'—'); $('#ficha-ini').textContent=String(al.ini).slice(0,2); $('#ficha-nome').textContent=al.nome;
+  $('#ficha-omni').textContent='Esforço no último treino (OMNI): ' + (ini==='AE' && estado.omni!=null ? estado.omni+' · '+omniTxt(estado.omni).toLowerCase() : 'sem registro ainda');
   if(estado.abaFicha==='t') desenhaFicha();
   const I={v:'<path d="M3 11l9-8 9 8v10H3z"/>',n:'<path d="M9 4h6v3H9zM6 6h12v15H6z"/><path d="M9 12h6M9 16h4"/>',t:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',a:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',s:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',f:'<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/>',e:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
   I.d='<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
   const S=[['v','Visão geral'],['n','Anamnese'],['s','Sessão'],['a','Avaliação'],['t','Treinos'],['f','Fotos'],['e','Evolução'],['d','Dados pessoais']];
   $('#ficha-abas').innerHTML = S.map(([k,t])=>`<button class="${k===estado.abaFicha?'on':''}" data-k="${k}" aria-current="${k===estado.abaFicha?'page':'false'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${I[k]}</svg>${t}</button>`).join('');
-  $('#ficha-abas').querySelectorAll('button').forEach(b=>b.onclick=()=>{ estado.abaFicha=b.dataset.k; mostraAbaFicha(); window.scrollTo({top:0}); });
+  $('#ficha-abas').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.dataset.k!=='v' && !ALUNOS.find(x=>x.ini===estado.alunoFicha)) return toast('Escolha ou cadastre um aluno primeiro.'); estado.abaFicha=b.dataset.k; mostraAbaFicha(); window.scrollTo({top:0}); });
   $('#ficha-aluno').hidden = estado.abaFicha==='v';
   if(estado.abaFicha==='v') desenhaVisaoGeral();
   if(estado.abaFicha==='d') desenhaDadosAluno();
@@ -1003,14 +970,8 @@ $('#aba-a').onsubmit=(e)=>{
 
 
 
-// ===== Avaliações, anamnese, sessões, fotos, agenda (exemplos) =====
-const AV = {
-  AE: [ { data:'2026-08-04', peso:67.4, alt:165, gord:30.4, cint:81, quad:103, pas:128, pad:84, fc:80, so:[5.6,3.7,1.3], per:{ 'Braço direito':27.5, 'Cintura':81, 'Quadril':103, 'Coxa direita':59, 'Panturrilha':36.5 } },
-        { data:'2026-10-03', peso:66.0, alt:165, gord:28.6, cint:78, quad:101, pas:124, pad:80, fc:76, so:[5.2,3.9,1.4], per:{ 'Braço direito':28, 'Cintura':78, 'Quadril':101, 'Coxa direita':58, 'Panturrilha':36.5 } },
-        { data:'2026-12-02', peso:64.2, alt:165, gord:26.5, cint:75, quad:99, pas:118, pad:76, fc:72, so:[4.9,4.0,1.6], per:{ 'Braço direito':28.5, 'Cintura':75, 'Quadril':99, 'Coxa direita':57, 'Panturrilha':36 } } ],
-  JP: [ { data:'2026-06-16', peso:82.3, alt:176, gord:21.0, cint:90, quad:99, pas:138, pad:88, fc:74 },
-        { data:'2026-10-14', peso:80.1, alt:176, gord:19.2, cint:88, quad:98, pas:132, pad:86, fc:70 } ]
-};
+// ===== Avaliações, anamnese, sessões, fotos, agenda =====
+const AV = {};
 const PARQ = [
   'Algum médico já disse que você possui algum problema de coração e que só deveria fazer atividade física supervisionada por profissionais de saúde?',
   'Você sente dor no peito quando pratica atividade física?',
@@ -1020,30 +981,16 @@ const PARQ = [
   'Você toma atualmente algum remédio para pressão arterial ou para o coração?',
   'Você sabe de alguma outra razão pela qual não deveria fazer atividade física?'
 ];
-estado.anamnese = {
-  AE: { parq:[0,0,0,0,1,0,0], meds:'', doencas:'', lesoes:'Dor no joelho direito ao agachar fundo', alergias:'', termo:true, data:'2026-08-04' },
-  JP: { parq:[0,0,0,0,0,1,0], meds:'Remédio para pressão (uso diário)', doencas:'Hipertensão', lesoes:'', alergias:'Dipirona', termo:true, data:'2026-06-16' },
-  DA: { parq:[0,0,0,0,0,0,0], meds:'Remédio para diabetes (uso diário)', doencas:'Diabetes tipo 2', lesoes:'', alergias:'', termo:true, data:'2026-09-10' }
-};
-estado.sessoes = {
-  JP: [ { data:'2026-12-14T18:05', pas:148, pad:94, fc:84, hgt:112 }, { data:'2026-12-11T18:10', pas:136, pad:86, fc:78, hgt:98 } ],
-  AE: [ { data:'2026-12-15T19:00', pas:116, pad:74, fc:70, hgt:94 } ]
-};
-estado.agenda = { AE:{ data:'2027-02-02', hora:'18:00' }, JP:{ data:'2026-12-18', hora:'07:00' } };
+estado.anamnese = {};
+estado.sessoes = {};
+estado.agenda = {};
 function silhueta(pos, larg){ // desenho simples para as fotos de exemplo
   const w = 30*larg, c = pos==='lado' ? `<ellipse cx="60" cy="95" rx="${w*0.7}" ry="45"/>` : `<rect x="${60-w}" y="52" width="${w*2}" height="90" rx="${w*0.8}"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160"><rect width="120" height="160" fill="#2A3038"/><g fill="#4A525C"><circle cx="60" cy="32" r="16"/>${c}<rect x="${60-w*0.75}" y="135" width="${w*0.6}" height="25"/><rect x="${60+w*0.15}" y="135" width="${w*0.6}" height="25"/></g><text x="60" y="154" font-size="9" fill="#A3ABB3" text-anchor="middle" font-family="sans-serif">exemplo</text></svg>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
-estado.fotos = { AE: [ { data:'2026-08-04', frente:silhueta('frente',1.0), lado:silhueta('lado',1.0), costas:silhueta('costas',1.0) },
-                       { data:'2026-12-02', frente:silhueta('frente',0.86), lado:silhueta('lado',0.84), costas:silhueta('costas',0.86) } ] };
-estado.dados = {
-  AE:{ nome:'Aluno Exemplo', sexo:'Feminino', cpf:'000.000.000-00', rg:'', prof:'Professora', civil:'Solteira',
-       whats:'(21) 9 0000-0000', fixo:'', email:'aluno@exemplo.com', insta:'',
-       cep:'', rua:'Rua Exemplo', num:'100', comp:'Casa 2', bairro:'Centro', cidade:'[cidade]', uf:'RJ',
-       eNome:'Contato Exemplo', eParent:'Mãe', eTel:'(21) 9 0000-0001', plano:'Não tem', sangue:'O+',
-       objetivo:'Emagrecimento e condicionamento', dias:'4', horario:'Noite (18h–21h)', conheceu:'Indicação de amigo', desde:'2026-08-04' }
-};
+estado.fotos = {};
+estado.dados = {};
 const alunoDe = (ini) => ALUNOS.find(a=>a.ini===ini) || { ini, sexo:'F', nome:ini };
 
 // ----- Alertas de segurança da sessão -----
@@ -1111,8 +1058,8 @@ function barras(t,lb,vs,ref,un){ const W=320,Hh=120,mx=Math.max(...vs,ref||0,1)*
 function linha(t,lb,vs,dec=1,un=''){ if(vs.length<2) return `<div class="card"><h3>${t}</h3><span class="peq">É preciso ter pelo menos dois registros.</span></div>`;
   const W=320,Hh=110,p=26,mn=Math.min(...vs),mx=Math.max(...vs),r=(mx-mn)||1,X=(i)=>p+i*(W-2*p)/(vs.length-1),Y=(v)=>16+(1-(v-mn)/r)*(Hh-32), dl=vs[vs.length-1]-vs[0];
   return `<div class="card"><div class="entre"><h3>${t}</h3><b class="${dl<0?'ok-txt':dl>0?'aviso-txt':''}" style="font-size:14px">${dl>0?'+':''}${fmt(dl,dec)}${un}</b></div><svg viewBox="0 0 ${W} ${Hh+20}" width="100%" role="img" aria-label="${t}: de ${fmt(vs[0],dec)} para ${fmt(vs[vs.length-1],dec)}"><polyline fill="none" stroke="#FF5A4F" stroke-width="2.5" points="${vs.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>${vs.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#DC2328" stroke="#fff" stroke-width="1.5"/><text x="${X(i)}" y="${Y(v)-9}" text-anchor="middle" fill="#F2F4F5" font-size="11" font-weight="600">${fmt(v,dec)}</text><text x="${X(i)}" y="${Hh+15}" text-anchor="middle" fill="#A3ABB3" font-size="10">${lb[i]}</text>`).join('')}</svg></div>`; }
-const CARGA_EX = { AE: { 'Agachamento livre':[['2026-10-06',20],['2026-10-27',22],['2026-11-17',25],['2026-12-08',28],['2026-12-15',30]], 'Leg press 45°':[['2026-10-06',90],['2026-10-27',100],['2026-11-17',110],['2026-12-15',120]], 'Supino reto':[['2026-10-08',14],['2026-11-05',16],['2026-12-03',18],['2026-12-15',20]] } };
-const FREQ_EX = { AE:[3,4,2,4,3,4,4,2] }, VOL_EX = { AE:[8200,9100,5400,9800,8600,10200,10900,5600] };
+const CARGA_EX = {};
+const FREQ_EX = {}, VOL_EX = {};
 estado.exEvol=null;
 function renderEvol(el, ini){
   const H=AV[ini]||[], meta=4, sem=[...Array(8)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-d.getDay()-49+7*i); return d.toISOString().slice(0,10); });
@@ -1182,7 +1129,7 @@ function renderAnamnese(el, ini, editavel){
 function agendaHTML(ini){
   const ag=estado.agenda[ini];
   return `<div class="card" style="background:#DC2328;color:#fff;flex-direction:row;flex-wrap:wrap;align-items:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-    <div style="flex:1 1 170px"><b style="display:block">${ag?'Próxima avaliação: '+dt(ag.data)+' às '+ag.hora:'Avaliação ainda não marcada'}</b><span style="font-size:13px">${ag?'Com o Professor Exemplo · o treino será ajustado':'Escolha um horário'}</span></div>
+    <div style="flex:1 1 170px"><b style="display:block">${ag?'Próxima avaliação: '+dt(ag.data)+' às '+ag.hora:'Avaliação ainda não marcada'}</b><span style="font-size:13px">${ag?'Com o Professor · o treino será ajustado':'Escolha um horário'}</span></div>
     <button class="mini" style="background:#fff;color:#111418;padding:0 12px;font-weight:700" onclick="abrirAgenda('${ini}')">${ag?'Reagendar':'Marcar'}</button></div>`;
 }
 function abrirAgenda(ini){
@@ -1264,13 +1211,7 @@ function desenhaDadosAluno(){
 
 // ===== Financeiro (gestor) =====
 const somaDias=(n)=>{ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
-const FIN=[
-  { ini:'AE', nome:'Aluno Exemplo', plano:'Mensal', valor:120, venc:somaDias(5), pago:false, whats:'', hist:[ { d:somaDias(-25), v:120, forma:'Pix' }, { d:somaDias(-56), v:120, forma:'Cartão de crédito' } ] },
-  { nome:'Aluno Exemplo 2', plano:'Mensal', valor:120, venc:somaDias(-36), pago:false, whats:'' },
-  { nome:'Aluno Exemplo 3', plano:'Trimestral', valor:330, venc:somaDias(4), pago:false, whats:'' },
-  { nome:'Aluno Exemplo 4', plano:'Mensal', valor:120, venc:somaDias(-6), pago:false, whats:'' },
-  { nome:'Aluno Exemplo 5', plano:'Semestral', valor:600, venc:somaDias(75), pago:true, whats:'' }
-];
+const FIN=[];
 estado.filtroFin='debito';
 const brl=(v)=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function finStatus(f){
@@ -1304,7 +1245,7 @@ function desenhaFin(){
     toast(f.pago ? 'Pagamento registrado. Próximo vencimento: '+dt(f.venc)+'.' : 'Pagamento registrado, mas ainda há mensalidade em aberto (venceu '+dt(f.venc)+').'); desenhaFin(); });
 }
 $('#fin-busca').oninput=desenhaFin;
-estado.receb = { tipo:'CNPJ', chave:'[chave Pix da academia]', nome:'Academia Domenica', cidade:'Cidade', banco:'[banco]', agencia:'[agência]', conta:'[conta]', titular:'[titular da conta]', doc:'[CNPJ]', diaVenc:'10' };
+estado.receb = { tipo:'CNPJ', chave:'', nome:'Academia Domenica', cidade:'', banco:'', agencia:'', conta:'', titular:'', doc:'', diaVenc:'10' };
 function desenhaReceb(){
   const r=estado.receb, C=[['tipo','Tipo da chave Pix','sel',['CNPJ','CPF','E-mail','Telefone','Chave aleatória']],['chave','Chave Pix','text'],['nome','Nome do recebedor (como no banco)','text'],['cidade','Cidade do recebedor','text'],['banco','Banco','text'],['agencia','Agência','text'],['conta','Conta','text'],['titular','Titular da conta','text'],['doc','CNPJ ou CPF do titular','text'],['diaVenc','Dia de vencimento padrão','text']];
   $('#fin-receb').innerHTML = `<h3>Dados de recebimento</h3><span class="peq">O aluno vê estes dados na aba Mensalidade, com o QR Code do Pix gerado automaticamente.</span>
@@ -1356,9 +1297,10 @@ function desenhaMetodos(){
   $('#met-ok').onclick=()=>{ if(!metodosOn().length) return toast('Deixe pelo menos uma forma de pagamento marcada.'); toast('Formas de pagamento salvas. Os alunos já veem.'); };
 }
 function renderPagamento(el, ini){
+  if(!FIN.find(x=>x.ini===ini)){ el.innerHTML='<div class="card"><b>Sua mensalidade ainda não foi cadastrada</b><span class="peq">A gestão da academia cadastra o seu plano, o valor e o dia de vencimento. Depois disso, as formas de pagamento aparecem aqui.</span></div>'; return; }
   if(!metodosOn().some(m=>m.id===estado.formaPg)) estado.formaPg=(metodosOn()[0]||{}).id;
   const f=FIN.find(x=>x.ini===ini), st=finStatus(f), r=estado.receb;
-  const chaveOk = r.chave && !/^\[/.test(r.chave);
+  const chaveOk = !!(r.chave && r.cidade && !/^\[/.test(r.chave));
   const code = pixCode(r.chave, f.valor, r.nome, r.cidade, 'MENS'+ini+f.venc.replace(/-/g,''));
   const pend = !f.pago;
   el.innerHTML = `
@@ -1369,15 +1311,14 @@ function renderPagamento(el, ini){
     <div class="chips" id="pg-formas" style="flex-wrap:wrap">${metodosOn().map(m=>`<button class="${estado.formaPg===m.id?'on':''}" data-f="${m.id}">${esc(m.nome)}</button>`).join('')}</div>
     <div class="card" ${estado.formaPg!=='pix'?'hidden':''}>
       <b>Pague com Pix</b><span class="peq">Abra o app do seu banco, escolha Pix › Ler QR Code, ou use o copia e cola. ${esc((estado.metodos.find(x=>x.id==='pix')||{}).info||'')}</span>
-      ${chaveOk?'':'<div class="banner aviso"><b>Exemplo</b><span>A gestão ainda não cadastrou a chave Pix real. Este QR Code é só para mostrar como fica.</span></div>'}
-      <div style="background:#fff;border-radius:14px;padding:10px;max-width:240px;align-self:center;width:100%">${qrSVG(code)}</div>
-      <button class="btn" id="pg-copia">Copiar código Pix (copia e cola)</button>
+      ${chaveOk?`<div style="background:#fff;border-radius:14px;padding:10px;max-width:240px;align-self:center;width:100%">${qrSVG(code)}</div>
+      <button class="btn" id="pg-copia">Copiar código Pix (copia e cola)</button>`:'<div class="banner aviso"><b>Pix ainda não disponível</b><span>A gestão da academia ainda não cadastrou a chave Pix. Escolha outra forma de pagamento ou fale com a gestão.</span></div>'}
       <div class="dados"><span>Chave (${esc(r.tipo)})</span><span>${esc(r.chave)}</span><span>Recebedor</span><span>${esc(r.nome)}</span><span>Valor</span><span>${brl(f.valor)}</span></div>
-      <button class="btn-linha" id="pg-chave">Copiar só a chave Pix</button>
+      ${chaveOk?'<button class="btn-linha" id="pg-chave">Copiar só a chave Pix</button>':''}
     </div>
     <div class="card" ${estado.formaPg!=='ted'?'hidden':''}>
       <b>Transferência bancária</b>${(estado.metodos.find(x=>x.id==='ted')||{}).info?`<span class="peq">${esc(estado.metodos.find(x=>x.id==='ted').info)}</span>`:''}
-      <div class="dados"><span>Banco</span><span>${esc(r.banco)}</span><span>Agência</span><span>${esc(r.agencia)}</span><span>Conta</span><span>${esc(r.conta)}</span><span>Titular</span><span>${esc(r.titular)}</span><span>CNPJ/CPF</span><span>${esc(r.doc)}</span><span>Valor</span><span>${brl(f.valor)}</span></div>
+      ${!r.banco?'<span class="peq">A gestão ainda não cadastrou os dados da conta.</span>':''}<div class="dados" ${!r.banco?'hidden':''}><span>Banco</span><span>${esc(r.banco)}</span><span>Agência</span><span>${esc(r.agencia)}</span><span>Conta</span><span>${esc(r.conta)}</span><span>Titular</span><span>${esc(r.titular)}</span><span>CNPJ/CPF</span><span>${esc(r.doc)}</span><span>Valor</span><span>${brl(f.valor)}</span></div>
       <button class="btn-linha" id="pg-ted">Copiar dados da conta</button>
     </div>
     ${(()=>{ const m=estado.metodos.find(x=>x.id===estado.formaPg); if(!m||m.id==='pix'||m.id==='ted') return ''; return `<div class="card"><b>${esc(m.nome)}</b><span class="peq">${esc(m.info||'Combine com a gestão da academia.')}</span>${m.url?`<a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">Abrir link de pagamento</a>`:''}${m.id!=='link'&&!m.custom?'<span class="peq">A gestão registra o pagamento e ele aparece aqui.</span>':''}</div>`; })()}
@@ -1472,7 +1413,7 @@ function abrirFunc(i){
   const cons=f.conselho===undefined?'CREF':f.conselho; $('#f-cons-card').hidden=!cons; $('#f-cons-t').textContent=cons||'Registro'; $('#f-cons-card a').hidden=cons!=='CREF'; $('#f-cref-ok').textContent='Marcar '+cons+' como conferido';
   $('#f-cref-ok').hidden=f.crefOk; $('#f-cref-ok').onclick=()=>{ f.crefOk=true; toast('CREF marcado como conferido.'); abrirFunc(i); };
   $('#f-sbv-st').innerHTML=`<span class="st ${s.cls}">${s.txt}</span>`;
-  $('#f-sbv').innerHTML = `<span>Conclusão</span><span>${dt(f.sbv)}</span><span>Válido até</span><span class="${s.cls}-txt" style="font-weight:600">${s.val}</span><span>Arquivo</span><span>${f.arquivo?esc(f.arquivo.nome):'certificado-sbv.pdf (exemplo)'}</span>`;
+  $('#f-sbv').innerHTML = `<span>Conclusão</span><span>${dt(f.sbv)}</span><span>Válido até</span><span class="${s.cls}-txt" style="font-weight:600">${s.val}</span><span>Arquivo</span><span>${f.arquivo?esc(f.arquivo.nome):'nenhum arquivo enviado'}</span>`;
   const A = (f.status==='pendente' ? [['btn','Aprovar e liberar acesso','aprovar'],['btn-linha','Recusar cadastro','recusar']]
           : f.status==='bloqueado' ? [['btn','Desbloquear acesso','aprovar']] : [['btn-linha','Bloquear acesso ao app','bloquear']]).concat(f.status!=='pendente'?[['btn-linha excluir','Excluir profissional','excluir']]:[]);
   $('#f-acoes').innerHTML = A.map(([c,t,a])=>`<button class="${c}" data-a="${a}">${t}</button>`).join('');
@@ -1490,19 +1431,14 @@ function verCertificado(){
   const f=funcAtual; let h;
   if(f.arquivo && f.arquivo.tipo.startsWith('image/')) h=`<img src="${f.arquivo.url}" alt="Certificado enviado por ${esc(f.nome)}" style="width:100%;border-radius:12px">`;
   else if(f.arquivo) h=`<a class="btn" href="${f.arquivo.url}" target="_blank" rel="noopener">Abrir PDF enviado</a>`;
-  else h=`<div style="background:#fff;color:#111418;border-radius:12px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:8px;border:6px double #DC2328">
-      <span style="font-size:11px;letter-spacing:.12em">CERTIFICADO · EXEMPLO</span>
-      <b style="font-family:Montserrat,sans-serif;font-size:18px">Suporte Básico de Vida (SBV/BLS)</b>
-      <span style="font-size:13px">Certificamos que</span><b style="font-size:17px">${esc(f.nome)}</b>
-      <span style="font-size:13px">concluiu o curso com carga horária de 8 horas em ${dt(f.sbv)}.</span>
-      <span style="font-size:12px;color:#555">[instituição] · [nº do certificado]</span></div>`;
+  else h='<div class="banner aviso"><b>Nenhum certificado enviado</b><span>Peça para o profissional enviar a foto ou o PDF do certificado de SBV pelo perfil dele.</span></div>';
   $('#cert-corpo').innerHTML = h + `<span class="peq">Validade considerada no app: ${SBV_ANOS} anos (até ${sbvStatus(f).val}).</span>`;
   $('#modal-cert').classList.add('on');
 }
 
 // ===== Perfil do professor =====
 function desenhaPerfil(){
-  const f=FUNC.find(x=>x.ini==='PE'); if(!f){ $('#perfil-dados').innerHTML='<span>Cadastro excluído pelo gestor.</span>'; return; } const s=sbvStatus(f);
+  const f=FUNC.find(x=>x.ini==='PE'); if(!f){ $('#perfil-dados').innerHTML='<span>Seu cadastro completo é feito pela gestão da academia.</span>'; $('#perfil-cref').innerHTML=''; $('#perfil-sbv').innerHTML=''; $('#perfil-sbv-st').innerHTML=''; return; } const s=sbvStatus(f);
   $('#perfil-dados').innerHTML = [['CPF',f.cpf],['Nascimento',dt(f.nasc)],['WhatsApp',f.tel],['E-mail',f.email],['Endereço',f.end],['Emergência',f.emerg]].map(([a,b])=>`<span>${a}</span><span>${esc(b)}</span>`).join('');
   $('#perfil-cref').innerHTML = `<span>Número</span><span>${esc(f.cref)}</span><span>Formação</span><span>${esc(f.formacao)}</span>`;
   $('#perfil-sbv-st').innerHTML = `<span class="st ${s.cls}">${s.txt}</span>`;
@@ -1567,15 +1503,25 @@ function somatocartaAntiga(t){
 const somaHTML = (t) => { const dom=Object.entries(t).sort((a,b)=>b[1]-a[1])[0][0];
   return [['endo','Endomorfo',t.endo,'mais gordura corporal'],['meso','Mesomorfo',t.meso,'mais músculo e ossatura'],['ecto','Ectomorfo',t.ecto,'mais longilíneo']].map(([k,n,v,d])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;padding:8px 4px;border-radius:14px;${k===dom?'background:rgba(220,35,40,.15);outline:1.5px solid #FF5A4F':''}">${boneco(k, k===dom?'#FF5A4F':'#A3ABB3', 78)}<b style="font-family:Montserrat,sans-serif;font-size:22px">${fmt(v)}</b><span style="font-size:12px;font-weight:600">${n}</span><span class="peq" style="font-size:11px;text-align:center">${d}</span></div>`).join(''); };
 
-// Avaliação do aluno (exemplo da Aluno)
+// Avaliação do aluno
 estado.abaAl='resumo';
 function desenhaAvaliacaoAluno(){
-  const m = { peso:64.2, alt:165, dtri:18, dsub:15, dsup:14, dpan:16, dum:6.0, dfe:8.8, braco:29, pant:36 };
-  const imc = m.peso / (m.alt/100)**2;
-  $('#al-imc').textContent = fmt(imc); $('#al-imc-c').textContent = imcClasse(imc);
-  $('#al-pa-c').textContent = paClasse(118,76);
-  const t = somatotipo(m);
-  $('#al-soma').innerHTML = somaHTML(t); $('#al-soma-c').textContent = somaNome(t); $('#al-carta').innerHTML = somatocarta(t);
+  const H=AV.AE||[], u=H[H.length-1], p=H[H.length-2];
+  $('#al-ult').textContent = u ? 'Última: '+dt(u.data) : 'Nenhuma avaliação ainda';
+  if(!u) $('#al-res').innerHTML = '<div class="card"><b>Você ainda não tem avaliação física</b><span class="peq">Marque com seu professor. Depois da primeira avaliação, seus resultados aparecem aqui.</span></div>';
+  else {
+    const imc=u.peso/(u.alt/100)**2, dif=(k,un)=>p&&p[k]!=null&&u[k]!=null?`<span class="peq">${u[k]-p[k]>0?'↑':u[k]-p[k]<0?'↓':'='} ${fmt(Math.abs(u[k]-p[k]))}${un}</span>`:'<span class="peq"> </span>';
+    const so=u.so?{endo:u.so[0],meso:u.so[1],ecto:u.so[2]}:null;
+    $('#al-res').innerHTML = `<div class="grade2">
+        <div class="met"><span class="peq">Peso</span><b>${fmt(u.peso)} kg</b>${dif('peso',' kg')}</div>
+        <div class="met"><span class="peq">Altura</span><b>${u.alt} cm</b></div>
+        <div class="met"><span class="peq">IMC</span><b>${fmt(imc)}</b><span class="peq">${imcClasse(imc)}</span></div>
+        <div class="met"><span class="peq">Gordura corporal</span><b>${u.gord!=null?fmt(u.gord)+'%':'—'}</b>${dif('gord',' p.p.')}</div>
+        <div class="met"><span class="peq">Pressão arterial</span><b>${u.pas}/${u.pad}</b><span class="peq">${paClasse(u.pas,u.pad)}</span></div>
+        <div class="met"><span class="peq">FC repouso</span><b>${u.fc||'—'} bpm</b></div>
+      </div>
+      ${so?`<div class="card"><div class="entre"><h3>Somatotipo</h3><span class="peq">Heath-Carter</span></div><div class="linha" style="gap:6px;align-items:stretch">${somaHTML(so)}</div><span style="font-weight:600;text-align:center">${somaNome(so)}</span></div>`:''}`;
+  }
   $('#al-agenda').innerHTML = agendaHTML('AE'); $('#al-atencao').innerHTML = atencaoHTML('AE');
 
   const P={resumo:'#al-p-resumo',evol:'#al-p-evol',fotos:'#al-p-fotos',anam:'#al-p-anam'};

@@ -1,6 +1,6 @@
 # Academia Domênica — app do aluno e do professor
 
-Versão de demonstração (dados de exemplo, sem login real ainda).
+App da Academia Domênica (ainda sem login real: os dados ficam só no aparelho enquanto o app está aberto).
 
 ## Como publicar no GitHub Pages
 1. Crie um repositório novo no GitHub (ex.: `academia-domenica`), público.
