@@ -394,6 +394,17 @@ th+th,td+td{padding-left:10px}
   </div>
 </section>
 
+<!-- GESTOR: ALUNOS -->
+<section class="tela" id="galunos">
+  <div class="conteudo">
+    <div class="entre"><div><span class="rotulo" style="color:#FF5A4F;font-weight:600">Gestão</span><h1>Alunos</h1></div><button class="link" onclick="sair()">Sair</button></div>
+    <span class="sub" id="ga-sub"></span>
+    <label class="campo">Buscar aluno<input id="ga-busca" placeholder="Nome do aluno"></label>
+    <div id="ga-lista" style="display:flex;flex-direction:column;gap:8px"></div>
+    <span class="peq" style="line-height:1.4">A gestão vê dados de cadastro e mensalidade. Anamnese, avaliações e fotos ficam só com os professores.</span>
+  </div>
+</section>
+
 <!-- GESTOR: CADASTRAR PROFESSOR -->
 <section class="tela" id="novoprof">
   <div class="conteudo">
@@ -449,8 +460,9 @@ th+th,td+td{padding-left:10px}
   <button data-ir="perfil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Meu perfil</button>
   <button data-ir="sair"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Sair</button>
 </nav>
-<nav class="abas" id="nav-gestor" hidden style="grid-template-columns:repeat(4,1fr)">
+<nav class="abas" id="nav-gestor" hidden style="grid-template-columns:repeat(5,1fr)">
   <button data-ir="gestor"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 4 6"/></svg>Equipe</button>
+  <button data-ir="galunos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Alunos</button>
   <button data-ir="fin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/></svg>Financeiro</button>
   <button data-ir="aulas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Aulas</button>
   <button data-ir="sair"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Sair</button>
@@ -580,10 +592,11 @@ function ir(id){
   if(id==='aulas') desenhaAulas();
   if(id==='inicio') renderHome();
   const prof=['ficha','aulas','perfil'].includes(id) && estado.perfil==='prof';
-  const gest=['gestor','func','aulas','fin','novoprof'].includes(id) && estado.perfil==='gestor';
+  const gest=['gestor','func','aulas','fin','novoprof','galunos'].includes(id) && estado.perfil==='gestor';
   $('#nav-aluno').hidden=true; $('#nav-prof').hidden=!prof; $('#nav-gestor').hidden=!gest;
   desenhaExtras();
   if(id==='gestor') desenhaGestor();
+  if(id==='galunos') desenhaGAlunos();
   if(id==='fin'){ desenhaFin(); desenhaPlanos(); desenhaMetodos(); desenhaReceb(); }
   if(id==='perfil') desenhaPerfil();
   if(id==='treino') desenhaTreino();
@@ -613,7 +626,7 @@ seletor($('[data-perfil=cad]'), (p)=>{
 $('#form-login').onsubmit=(e)=>{ e.preventDefault(); ir({aluno:'inicio',prof:'ficha',gestor:'gestor'}[estado.perfil]); if(estado.perfil==='prof'){ estado.abaFicha='v'; mostraAbaFicha(); } if(estado.perfil==='aluno'){ estado.alAtivo='h'; desenhaRailAluno(); } };
 $('#form-cad').onsubmit=(e)=>{
   e.preventDefault();
-  if(estado.perfilCad==='aluno'){ estado.perfil='aluno'; estado.alAtivo='a'; toast('Conta criada! Agora complete sua anamnese.'); delete estado.anamnese.AE; return goAl('a'); }
+  if(estado.perfilCad==='aluno'){ registraAluno(); estado.perfil='aluno'; estado.alAtivo='a'; toast('Conta criada! Agora complete sua anamnese.'); delete estado.anamnese.AE; return goAl('a'); }
   const ins=$('#form-cad').querySelectorAll('input'); const nome=(ins[0].value||'Novo professor').trim();
   const arq=$('#cad-sbv-arq').files[0];
   FUNC.unshift({ ini:nome.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase(), nome, cargo:'Professor (cadastro novo)', cpf:ins[3].value||'—', nasc:ins[4].value, tel:ins[2].value||'—', email:ins[1].value||'—', end:ins[5].value||'—', emerg:ins[6].value||'—', cref:($('#cad-cref').value||'—')+'/RJ', formacao:'—', crefOk:false, sbv:$('#cad-sbv-data').value||'', arquivo: arq?{url:URL.createObjectURL(arq), tipo:arq.type, nome:arq.name}:null, status:'pendente' });
@@ -703,7 +716,7 @@ const DADOS_SEC = [
   ['Objetivo e rotina', [['objetivo','Objetivo principal','text','',2],['dias','Dias de treino por semana','sel',['','1','2','3','4','5','6']],['horario','Horário preferido','sel',['','Manhã (6h–12h)','Tarde (12h–18h)','Noite (18h–21h)']],['conheceu','Como conheceu a academia','text','',2]]]
 ];
 function renderDados(el, ini){
-  const a=alunoDe(ini), d=estado.dados[ini]||(estado.dados[ini]={nome:a.nome});
+  const a=garanteAluno(ini), d=estado.dados[ini]||(estado.dados[ini]={nome:a.nome});
   const val=(k)=>k==='nasc'?(a.nasc||''):(d[k]||'');
   const campo=([k,t,ty,op,larg])=> ty==='sel'
     ? `<label class="campo" ${larg?'style="grid-column:1/-1"':''}>${t}<select data-k="${k}">${op.map(o=>`<option ${o===val(k)?'selected':''} value="${o}">${o||'Selecione'}</option>`).join('')}</select></label>`
@@ -828,7 +841,7 @@ function finalizar(){}
 function desenhaAlunos(){
   const q=($('#busca').value||'').toLowerCase();
   const f=estado.filtroAl||'todos';
-  $('#lista-alunos').innerHTML = ALUNOS.filter(a=>a.nome.toLowerCase().includes(q) && (f!=='saude'||alertaSaude(a.ini)) && (f!=='aniv'||diasAteAniv(a.nasc)<=30)).map((a,i)=>`<button class="aluno" data-i="${ALUNOS.indexOf(a)}"><span class="avatar">${a.ini.replace(/\d+$/,'')}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${a.nome}${(estado.anamnese[a.ini]||{}).doencas?' <span class="pill cron">Doença crônica</span>':''}</span><span class="peq">${a.info}</span></span><span class="pill ${a.alerta?'alerta':'emdia'}">${a.tag}</span></button>`).join('') || '<span class="peq">Nenhum aluno encontrado.</span>';
+  $('#lista-alunos').innerHTML = ALUNOS.filter(a=>a.nome.toLowerCase().includes(q) && (f!=='saude'||alertaSaude(a.ini)) && (f!=='aniv'||diasAteAniv(a.nasc)<=30)).map((a,i)=>`<button class="aluno" data-i="${ALUNOS.indexOf(a)}"><span class="avatar">${iniNome(a)}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${a.nome}${(estado.anamnese[a.ini]||{}).doencas?' <span class="pill cron">Doença crônica</span>':''}</span><span class="peq">${a.info}</span></span><span class="pill ${a.alerta?'alerta':'emdia'}">${a.tag}</span></button>`).join('') || '<span class="peq">Nenhum aluno encontrado.</span>';
   $('#lista-alunos').querySelectorAll('.aluno').forEach(b=>b.onclick=()=>abrirFicha(ALUNOS[b.dataset.i]));
 }
 $('#busca').oninput=desenhaAlunos;
@@ -1128,7 +1141,7 @@ function renderAnamnese(el, ini, editavel){
   el.querySelector('[data-salvar]').onclick=()=>{
     if(an.parq.some(v=>v===null)) return toast('Responda todas as 7 perguntas.');
     if(!$('#an-termo').checked) return toast('Marque o termo de veracidade para salvar.');
-    an.termo=true; an.data=new Date().toISOString().slice(0,10); toast('Anamnese salva! Seu professor já pode ver.'); renderAnamnese(el,ini,true);
+    an.termo=true; an.data=new Date().toISOString().slice(0,10); { const al=ALUNOS.find(x=>x.ini===ini); if(al && al.tag==='Novo'){ al.info='Anamnese respondida · avaliação a agendar'; al.tag='Avaliar'; } } toast('Anamnese salva! Seu professor já pode ver.'); renderAnamnese(el,ini,true);
   };
 }
 
@@ -1446,6 +1459,37 @@ function escolherPlano(ini, pid, el){
     FIN.push({ ini, nome, planoId:p.id, plano:p.nome, meses:p.meses, valor:p.valor, venc:new Date().toISOString().slice(0,10), pago:false, whats:(estado.dados[ini]||{}).whats||'', hist:[], novo:true });
     toast('Plano escolhido! Agora escolha como pagar.'); }
   renderPagamento(el, ini);
+}
+
+
+// ===== Aluno cadastrado aparece para professores e gestão =====
+const iniNome=(a)=>esc((a.nome||'').trim().split(/\s+/).filter(Boolean).map((p,i,arr)=>i===0||i===arr.length-1?p[0]:'').join('').slice(0,2).toUpperCase()||a.ini.replace(/\d+$/,''));
+function registraAluno(){
+  const ins=$('#form-cad').querySelectorAll('input'); const nome=(ins[0].value||'').trim()||'Aluno novo';
+  const hoje=new Date().toISOString().slice(0,10);
+  let a=ALUNOS.find(x=>x.ini==='AE');
+  if(!a){ a={ ini:'AE', nasc:'', sexo:'F', nome, info:'Cadastro novo · anamnese pendente', tag:'Novo', alerta:true }; ALUNOS.unshift(a); }
+  a.nome=nome; const d=estado.dados.AE||(estado.dados.AE={});
+  Object.assign(d,{ nome, email:ins[1].value.trim(), whats:ins[2].value.trim(), desde:d.desde||hoje });
+}
+function garanteAluno(ini){ if(!ALUNOS.find(x=>x.ini===ini)){ const d=estado.dados[ini]||{}; ALUNOS.unshift({ ini, nasc:'', sexo:'F', nome:d.nome||'Aluno', info:'Cadastro novo · anamnese pendente', tag:'Novo', alerta:true }); } return ALUNOS.find(x=>x.ini===ini); }
+document.addEventListener('input',e=>{ if(e.target.id==='ga-busca') desenhaGAlunos(); });
+function desenhaGAlunos(){
+  const q=($('#ga-busca').value||'').toLowerCase();
+  $('#ga-sub').textContent = ALUNOS.length ? ALUNOS.length+' aluno(s) cadastrado(s)' : '';
+  const L=ALUNOS.filter(a=>a.nome.toLowerCase().includes(q));
+  $('#ga-lista').innerHTML = L.map(a=>{ const d=estado.dados[a.ini]||{}, f=FIN.find(x=>x.ini===a.ini), st=f?finStatus(f):null, anam=!!(estado.anamnese[a.ini]||{}).data;
+    const tag = !f ? '<span class="st aviso">Sem plano</span>' : `<span class="st ${st.cls}">${st.cls==='ok'?'Em dia':esc(st.txt)}</span>`;
+    return `<details class="card" style="padding:12px"><summary class="linha" style="list-style:none;cursor:pointer"><span class="avatar">${iniNome(a)}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(a.nome)}</span><span class="peq">${f?esc(f.plano)+' · ':''}${anam?'anamnese respondida':'anamnese pendente'}</span></span>${tag}</summary>
+      <table style="margin-top:8px"><tbody>
+        <tr><td class="peq">WhatsApp</td><td>${esc(d.whats||'—')}</td></tr>
+        <tr><td class="peq">E-mail</td><td>${esc(d.email||'—')}</td></tr>
+        <tr><td class="peq">Nascimento</td><td>${a.nasc?dt(a.nasc):'—'}</td></tr>
+        <tr><td class="peq">Aluno desde</td><td>${d.desde?dt(d.desde):'—'}</td></tr>
+        <tr><td class="peq">Mensalidade</td><td>${f?brl(f.valor)+' · venc. '+dt(f.venc):'ainda não escolheu o plano'}</td></tr>
+      </tbody></table>
+      ${d.whats?`<a class="btn-linha" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px;border-style:solid" target="_blank" rel="noopener" href="https://wa.me/55${d.whats.replace(/\D/g,'')}">Chamar no WhatsApp</a>`:''}
+    </details>`; }).join('') || '<div class="card"><b>Nenhum aluno cadastrado ainda</b><span class="peq">Quando um aluno criar a conta no app, ou um professor cadastrar um aluno, ele aparece aqui.</span></div>';
 }
 
 // ===== Gestor =====
